@@ -55,6 +55,8 @@ is the only package object outside ``files``.
 Schema syntax checks do not enforce ordering, path uniqueness, digest equality,
 SemVer comparisons or object existence: verify these at the API boundary.
 The same holds for ``bom`` being one of the ``files`` paths.
+The ``files[].path`` pattern uses no lookahead, so RE2- and POSIX-ERE-based
+validators on constrained targets can apply the schema unchanged.
 ``runtime`` is a runtime ID followed by a minimum SemVer requirement, for example
 ``onnxruntime>=1.17.0``. Runtime compatibility also includes supported operators
 and tensor types. Tensor shape entries are positive fixed dimensions or named

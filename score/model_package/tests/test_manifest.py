@@ -11,8 +11,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 import copy
+import itertools
 import json
 from pathlib import Path
+import re
 import unittest
 
 from jsonschema import Draft202012Validator
@@ -39,8 +41,8 @@ class ManifestTest(unittest.TestCase):
         paths = [entry["path"] for entry in self.example["files"]]
         self.assertEqual(paths, sorted(paths))
         self.assertEqual(len(paths), len(set(paths)))
-        self.assertIn(self.example["bom"], paths, "the BOM must be covered by a file digest")
-        self.assertNotIn(self.example["signature"], paths, "the detached signature stays outside files")
+        self.assertIn(self.example["bom"], paths, "the BOM needs a file digest")
+        self.assertNotIn(self.example["signature"], paths, "the signature stays outside files")
 
     def test_empty(self):
         self.assertFalse(self.validator.is_valid({}))
@@ -76,10 +78,39 @@ class ManifestTest(unittest.TestCase):
             manifest = copy.deepcopy(self.example)
             manifest["interface"]["inputs"][0]["shape"] = shape
             self.assertFalse(self.validator.is_valid(manifest))
-        for path in ["../tiny.onnx", "/tiny.onnx", "model/../tiny.onnx"]:
+        for path in [
+            "../tiny.onnx", "/tiny.onnx", "model/../tiny.onnx", ".", "..", "./tiny.onnx",
+            "model/.", "model/..", "model//tiny.onnx", "model/", "",
+        ]:
             manifest = copy.deepcopy(self.example)
             manifest["files"][0]["path"] = path
-            self.assertFalse(self.validator.is_valid(manifest))
+            self.assertFalse(self.validator.is_valid(manifest), path)
+        for path in [".hidden/tiny.onnx", "model/v1.2/tiny.onnx", "model/...", "a-b_c.d"]:
+            manifest = copy.deepcopy(self.example)
+            manifest["files"][0]["path"] = path
+            self.assertTrue(self.validator.is_valid(manifest), path)
+
+    def test_path_rule_without_lookahead(self):
+        # RE2 and POSIX ERE have no lookaround; the pattern must not need it.
+        files = self.validator.schema["properties"]["files"]
+        pattern = files["items"]["properties"]["path"]["pattern"]
+        for construct in ("(?=", "(?!", "(?<=", "(?<!"):
+            self.assertNotIn(construct, pattern)
+
+        # The pattern accepts exactly the paths the prose rule allows: relative,
+        # "/"-separated, no empty, "." or ".." segment. Checked for every string
+        # of up to six characters over a small alphabet.
+        def allowed(path):
+            segments = path.split("/")
+            return all(
+                s not in ("", ".", "..") and re.fullmatch(r"[A-Za-z0-9_.-]+", s) for s in segments
+            )
+
+        compiled = re.compile(pattern)
+        for length in range(7):
+            for chars in itertools.product("a._-/", repeat=length):
+                path = "".join(chars)
+                self.assertEqual(bool(compiled.search(path)), bool(allowed(path)), repr(path))
 
 
 if __name__ == "__main__":
