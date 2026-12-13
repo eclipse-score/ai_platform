@@ -42,8 +42,19 @@ register(package)
 Stage the OCI package on target. Validate manifest schema, identity and required
 referenced objects before publishing a registered record. Partial staging is
 invisible. Registration does not establish authenticity. Identical registration
-is idempotent; different content with the same identity is rejected.
+is idempotent; different content with the same identity is rejected only if
+the stored copy is authentic (below).
 A ``bom`` that is not listed in ``files`` is ``INVALID_PACKAGE``.
+
+An identity binds to authentic content: the stored copy is authentic if its
+signature verifies against the OEM trust policy and its digests match. If it is
+not, the new content replaces it and any verification record for that version
+is invalidated. Without this rule the first upload of an identity wins whatever
+it is: a copy with a valid signature but an edited model file registers, fails
+verification, and makes the genuine package look like an identical
+re-registration (store poisoning), while an unsigned upload turns every later
+genuine one into a conflict (squatting). Registering the genuine package again
+also repairs a copy damaged in storage.
 
 Errors: ``INVALID_PACKAGE``, ``IDENTITY_CONFLICT``, ``STORAGE_ERROR``.
 
@@ -100,7 +111,7 @@ Error codes
 ===========
 
 * ``INVALID_PACKAGE``: malformed manifest, unsupported profile or missing object.
-* ``IDENTITY_CONFLICT``: immutable identity already has different content.
+* ``IDENTITY_CONFLICT``: immutable identity already has different, authentic content.
 * ``NOT_FOUND``: requested identity is not registered.
 * ``SIGNATURE_INVALID``: missing, untrusted or invalid signature.
 * ``HASH_MISMATCH``: model file or aggregate digest differs.
