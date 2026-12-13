@@ -33,6 +33,15 @@ class ManifestTest(unittest.TestCase):
     def test_example(self):
         self.validator.validate(self.example)
 
+    def test_example_api_boundary_rules(self):
+        # JSON Schema cannot compare fields, so these rules belong to the API
+        # boundary (packaging.rst); the example must still follow them.
+        paths = [entry["path"] for entry in self.example["files"]]
+        self.assertEqual(paths, sorted(paths))
+        self.assertEqual(len(paths), len(set(paths)))
+        self.assertIn(self.example["bom"], paths, "the BOM must be covered by a file digest")
+        self.assertNotIn(self.example["signature"], paths, "the detached signature stays outside files")
+
     def test_empty(self):
         self.assertFalse(self.validator.is_valid({}))
 

@@ -46,8 +46,15 @@ of UTF-8 records ``path + NUL + hash + LF`` concatenated in that order, with
 the literal lowercase ``sha256:`` prefix included in each record.
 This commits both names and contents. No model file may be omitted.
 
+The SPDX BOM named by ``bom`` is listed in ``files`` as well, so its digest is
+part of the signed aggregate ``hash``. Otherwise the signature would cover the
+BOM's path but not its content, and anyone able to write to the staging area
+could swap the BOM without invalidating the signature. The detached signature
+is the only package object outside ``files``.
+
 Schema syntax checks do not enforce ordering, path uniqueness, digest equality,
 SemVer comparisons or object existence: verify these at the API boundary.
+The same holds for ``bom`` being one of the ``files`` paths.
 ``runtime`` is a runtime ID followed by a minimum SemVer requirement, for example
 ``onnxruntime>=1.17.0``. Runtime compatibility also includes supported operators
 and tensor types. Tensor shape entries are positive fixed dimensions or named

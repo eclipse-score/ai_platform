@@ -58,7 +58,7 @@ This specification still awaits partner review.
    :derived_from: feat_req__ai_platform__model_verification
    :satisfied_by: comp__model_package
 
-   The component shall verify every model file digest, aggregate hash and runtime compatibility before marking a version verified.
+   The component shall verify every model file digest, the BOM digest, the aggregate hash and runtime compatibility before marking a version verified.
 
    Derivation: ``feat_req__ai_platform__model_verification``.
 
@@ -128,6 +128,6 @@ This specification still awaits partner review.
    :derived_from: feat_req__ai_platform__model_verification
    :satisfied_by: comp__model_package
 
-   The component shall require a referenced SPDX 3.0 AI and Dataset profile BOM with references to model, datasets, runtime, training information and release status, excluding safety argumentation.
+   The component shall require a referenced SPDX 3.0 AI and Dataset profile BOM, covered by a digest in the manifest's files list, with references to model, datasets, runtime, training information and release status, excluding safety argumentation.
 
    Derivation: ``feat_req__ai_platform__model_verification``.
