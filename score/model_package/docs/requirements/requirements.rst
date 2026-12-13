@@ -30,7 +30,7 @@ This specification still awaits partner review.
    :derived_from: feat_req__ai_platform__model_lifecycle
    :satisfied_by: comp__model_package
 
-   The component shall accept only packages conforming to the manifest schema and OCI profile with immutable name and SemVer version identities.
+   The component shall accept only packages conforming to the manifest schema and OCI profile with immutable name and SemVer version identities, each bound to the first authentic content registered for it.
 
    Derivation: ``feat_req__ai_platform__model_lifecycle``.
 
