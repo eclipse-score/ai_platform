@@ -43,6 +43,7 @@ Stage the OCI package on target. Validate manifest schema, identity and required
 referenced objects before publishing a registered record. Partial staging is
 invisible. Registration does not establish authenticity. Identical registration
 is idempotent; different content with the same identity is rejected.
+A ``bom`` that is not listed in ``files`` is ``INVALID_PACKAGE``.
 
 Errors: ``INVALID_PACKAGE``, ``IDENTITY_CONFLICT``, ``STORAGE_ERROR``.
 
@@ -55,6 +56,7 @@ model file digest and the aggregate hash and check the installed runtime against
 the runtime constraint. Mark verified only after every check succeeds.
 Re-verifying unchanged content is idempotent. Failure leaves registered content
 unverified and invalidates any prior verification record for that version.
+The BOM is listed in ``files``, so its digest is recomputed like a model file's.
 
 Errors: ``NOT_FOUND``, ``SIGNATURE_INVALID``, ``HASH_MISMATCH``,
 ``RUNTIME_INCOMPATIBLE``, ``STORAGE_ERROR``.
