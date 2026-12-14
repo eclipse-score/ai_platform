@@ -1,7 +1,8 @@
 [
   {
     "version": "main",
-    "url": "https://eclipse-score.github.io/inc_ai_platform/main/"
+    "url": "https://eclipse-score.github.io/inc_ai_platform/main/",
+    "name": "main (811f730)"
   },
   {
     "version": "pr-7",
