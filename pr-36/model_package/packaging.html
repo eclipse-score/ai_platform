@@ -479,8 +479,8 @@ IDs (for example <code class="docutils literal notranslate"><span class="pre">[&
 (image side): it describes what is shipped and declared. The records the runtime
 and the approvers produce are separate schemas: <code class="docutils literal notranslate"><span class="pre">schema/approval.schema.json</span></code> for
 approval predicates and <code class="docutils literal notranslate"><span class="pre">schema/verification-record.schema.json</span></code> for verification
-records. Deployment budgets and admission inputs have no schema yet, because the
-deployment architecture that defines them is not part of this specification.</p>
+records. The admission exchange has an API schema, <code class="docutils literal notranslate"><span class="pre">schema/admission.schema.json</span></code>.
+Its budget values come from the deployment, and their source is not specified here.</p>
 <p><code class="docutils literal notranslate"><span class="pre">resource_contract</span></code> is an optional, signed declaration of what the model needs:
 <code class="docutils literal notranslate"><span class="pre">memory_bytes_max</span></code> (weights and working memory) and <code class="docutils literal notranslate"><span class="pre">latency_ms_max</span></code> (per request).
 Like the OCI image spec, which describes what an image is built for and leaves resource

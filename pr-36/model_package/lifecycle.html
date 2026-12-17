@@ -560,9 +560,13 @@ Activation is subject to the same floor as rollback: a version below the signed
 precedence, is refused with <code class="docutils literal notranslate"><span class="pre">ROLLBACK_FORBIDDEN</span></code>. Without this, activation
 could downgrade past the floor that rollback enforces.
 Before the switch, the deployment may run an admission check on the candidate. The
-check compares the candidate’s declared <code class="docutils literal notranslate"><span class="pre">resource_contract</span></code> with the budget of
-this deployment. The budget is defined by the overall system architecture and is
-not checked by this specification. If the check fails, activation fails with
+exchange is specified in <code class="docutils literal notranslate"><span class="pre">schema/admission.schema.json</span></code>. The request carries the
+candidate’s name, version, hash and declared <code class="docutils literal notranslate"><span class="pre">resource_contract</span></code>, and the budget
+values the deployment supplies. Where those values come from is not specified here.
+Each declared limit is compared with the budget value of the same meaning, as the
+deployment maps them. A declared limit without a budget value is rejected with
+<code class="docutils literal notranslate"><span class="pre">MISSING_BUDGET</span></code> (fail closed). The result is <code class="docutils literal notranslate"><span class="pre">accept</span></code> or <code class="docutils literal notranslate"><span class="pre">reject</span></code> with reasons
+<code class="docutils literal notranslate"><span class="pre">MEMORY</span></code>, <code class="docutils literal notranslate"><span class="pre">LATENCY</span></code> or <code class="docutils literal notranslate"><span class="pre">MISSING_BUDGET</span></code>. If the check fails, activation fails with
 <code class="docutils literal notranslate"><span class="pre">ADMISSION_REJECTED</span></code>, the previously active version stays active, and the
 candidate is not recorded in the activation history, so rollback cannot select it.</p>
 <p>Errors: <code class="docutils literal notranslate"><span class="pre">NOT_FOUND</span></code>, <code class="docutils literal notranslate"><span class="pre">NOT_VERIFIED</span></code>, <code class="docutils literal notranslate"><span class="pre">ROLLBACK_FORBIDDEN</span></code>, <code class="docutils literal notranslate"><span class="pre">ADMISSION_REJECTED</span></code>,
