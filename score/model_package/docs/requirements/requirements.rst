@@ -100,7 +100,7 @@ This specification still awaits partner review.
    :derived_from: feat_req__ai_platform__model_lifecycle
    :satisfied_by: comp__model_package
 
-   The component shall roll back only to a verified OEM-approved last-known-good predecessor respecting the active manifest's rollback.min_version.
+   The component shall roll back only to a verified predecessor whose latest valid approval is approved, respecting the active manifest's rollback.min_version.
 
    Derivation: ``feat_req__ai_platform__model_lifecycle``.
 
