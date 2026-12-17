@@ -80,8 +80,12 @@ previous active version becomes inactive. New loads see either old or new
 selection, never partial state; existing handles may finish on their pinned
 version. After restart, selection and recovery metadata reflect the old or
 new complete transaction. Activating the current verified selection is idempotent.
+Activation is subject to the same floor as rollback: a version below the signed
+``rollback.min_version`` of the currently active manifest, compared with SemVer
+precedence, is refused with ``ROLLBACK_FORBIDDEN``. Without this, activation
+could downgrade past the floor that rollback enforces.
 
-Errors: ``NOT_FOUND``, ``NOT_VERIFIED``, ``STORAGE_ERROR``.
+Errors: ``NOT_FOUND``, ``NOT_VERIFIED``, ``ROLLBACK_FORBIDDEN``, ``STORAGE_ERROR``.
 
 rollback(name)
 ==============
@@ -119,7 +123,7 @@ Error codes
 * ``NOT_VERIFIED``: no current successful verification.
 * ``STORAGE_ERROR``: staging or atomic persistence failed.
 * ``NO_ROLLBACK_TARGET``: no approved predecessor available.
-* ``ROLLBACK_FORBIDDEN``: predecessor is below the signed floor.
+* ``ROLLBACK_FORBIDDEN``: predecessor, or the activated version, is below the signed floor.
 * ``NO_ACTIVE_VERSION``: no selected version exists.
 * ``VERSION_UNSATISFIED``: selected version fails the Load constraint.
 * ``INVALID_ARGUMENT``: malformed name/version in non-register calls.

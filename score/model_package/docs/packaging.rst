@@ -57,6 +57,9 @@ SemVer comparisons or object existence: verify these at the API boundary.
 The same holds for ``bom`` being one of the ``files`` paths.
 The ``files[].path`` pattern uses no lookahead, so RE2- and POSIX-ERE-based
 validators on constrained targets can apply the schema unchanged.
+Patterns must match the whole string: ECMA-262 and RE2 do, but Python's
+``re.search``, which jsonschema uses, also accepts a trailing newline
+(``"model/tiny.onnx\n"``). Python validators must use full matching.
 ``runtime`` is a runtime ID followed by a minimum SemVer requirement, for example
 ``onnxruntime>=1.17.0``. Runtime compatibility also includes supported operators
 and tensor types. Tensor shape entries are positive fixed dimensions or named
