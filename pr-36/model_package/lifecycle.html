@@ -495,27 +495,36 @@ The BOM is listed in <code class="docutils literal notranslate"><span class="pre
 <p>Errors: <code class="docutils literal notranslate"><span class="pre">NOT_FOUND</span></code>, <code class="docutils literal notranslate"><span class="pre">SIGNATURE_INVALID</span></code>, <code class="docutils literal notranslate"><span class="pre">HASH_MISMATCH</span></code>,
 <code class="docutils literal notranslate"><span class="pre">RUNTIME_INCOMPATIBLE</span></code>, <code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
 </section>
-<section id="approve-name-version">
-<h2>approve(name, version)<a class="headerlink" href="#approve-name-version" title="Link to this heading">#</a></h2>
-<p>Record that the verified version is accepted for rollback, for example after
-OEM health policy has judged it. Approval is a decision by an authorized
-principal, not a property of the package. <code class="docutils literal notranslate"><span class="pre">approve</span></code> requires current
-verification, otherwise it returns <code class="docutils literal notranslate"><span class="pre">NOT_VERIFIED</span></code>. It writes an approval
-record with status <code class="docutils literal notranslate"><span class="pre">approved</span></code> and the approving principal and time. Approving
-an approved version is idempotent.</p>
-</section>
-<section id="decline-name-version">
-<h2>decline(name, version)<a class="headerlink" href="#decline-name-version" title="Link to this heading">#</a></h2>
-<p>Record that a version is not accepted for rollback, for example after a health
-problem. <code class="docutils literal notranslate"><span class="pre">decline</span></code> works on any registered version and writes an approval record
-with status <code class="docutils literal notranslate"><span class="pre">declined</span></code>, with the principal and time. It does not change the
-selection: declining the active version leaves it active, but the version can no
-longer be a rollback target. Declining a declined version is idempotent. A
-declined version can be approved again, provided it is verified.</p>
-<p>Approval binds to content. Any change that invalidates verification, as described
-under States, also removes the approval record of that version, so the version
-must be approved again after it is verified again.</p>
-<p>Errors: <code class="docutils literal notranslate"><span class="pre">NOT_FOUND</span></code>, <code class="docutils literal notranslate"><span class="pre">NOT_VERIFIED</span></code>, <code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
+<section id="approve-and-decline">
+<h2>approve and decline<a class="headerlink" href="#approve-and-decline" title="Link to this heading">#</a></h2>
+<p>Approval is a decision by an approver, not a property of the package, and it is
+never written by the device on its own authority. An approval is an in-toto
+Statement wrapped in a DSSE envelope, stored as an OCI referrer of the package
+manifest (<code class="docutils literal notranslate"><span class="pre">subject</span></code>) with <code class="docutils literal notranslate"><span class="pre">artifactType</span></code> <code class="docutils literal notranslate"><span class="pre">application/vnd.dsse.envelope.v1+json</span></code>.
+Its predicate is <code class="docutils literal notranslate"><span class="pre">schema/approval.schema.json</span></code>, with <code class="docutils literal notranslate"><span class="pre">predicateType</span></code>
+<code class="docutils literal notranslate"><span class="pre">https://eclipse-score.github.io/model-package/approval/v1</span></code>. Its statement
+<code class="docutils literal notranslate"><span class="pre">subject</span></code> is the aggregate <code class="docutils literal notranslate"><span class="pre">hash</span></code> of the package.</p>
+<p><code class="docutils literal notranslate"><span class="pre">approve(name,</span> <span class="pre">version,</span> <span class="pre">envelope)</span></code> and <code class="docutils literal notranslate"><span class="pre">decline(name,</span> <span class="pre">version,</span> <span class="pre">envelope)</span></code>
+import such an envelope. The device verifies it, then stores it next to the
+version. The predicate <code class="docutils literal notranslate"><span class="pre">status</span></code> is <code class="docutils literal notranslate"><span class="pre">approved</span></code> or <code class="docutils literal notranslate"><span class="pre">declined</span></code>. Both operations
+require the envelope’s predicate <code class="docutils literal notranslate"><span class="pre">hash</span></code> to equal the stored aggregate hash of
+that version.</p>
+<p>Approver authentication: the envelope signature must verify with a key of the OEM
+trust policy, the key’s <code class="docutils literal notranslate"><span class="pre">key_id</span></code> must equal the predicate <code class="docutils literal notranslate"><span class="pre">approver.key_id</span></code>,
+and the trust policy must grant that key the role named in <code class="docutils literal notranslate"><span class="pre">approver.role</span></code> for
+this package. Otherwise the envelope is refused with <code class="docutils literal notranslate"><span class="pre">SIGNATURE_INVALID</span></code>. An
+envelope with a wrong hash is refused with <code class="docutils literal notranslate"><span class="pre">HASH_MISMATCH</span></code>.</p>
+<p>The current approval status of a version is the valid envelope with the latest
+<code class="docutils literal notranslate"><span class="pre">decided_at</span></code>. If two valid envelopes carry the same <code class="docutils literal notranslate"><span class="pre">decided_at</span></code>, a decline
+wins. An approval binds to the aggregate hash: if the content changes, no
+envelope matches it, so no removal is needed. Re-verification alone does not
+change the approval.</p>
+<p>Approving an approved version and declining a declined version are idempotent.
+Declining does not change the selection: declining the active version leaves it
+active, but the version can no longer be a rollback target. A declined version
+can be approved again by a newer envelope, provided it is verified.</p>
+<p>Errors: <code class="docutils literal notranslate"><span class="pre">NOT_FOUND</span></code>, <code class="docutils literal notranslate"><span class="pre">NOT_VERIFIED</span></code>, <code class="docutils literal notranslate"><span class="pre">SIGNATURE_INVALID</span></code>, <code class="docutils literal notranslate"><span class="pre">HASH_MISMATCH</span></code>,
+<code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
 </section>
 <section id="activate-name-version">
 <h2>activate(name, version)<a class="headerlink" href="#activate-name-version" title="Link to this heading">#</a></h2>
@@ -636,8 +645,7 @@ An invalid constraint is <code class="docutils literal notranslate"><span class=
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#states">States</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#register-package">register(package)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verify-name-version">verify(name, version)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#approve-name-version">approve(name, version)</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#decline-name-version">decline(name, version)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#approve-and-decline">approve and decline</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#activate-name-version">activate(name, version)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rollback-name">rollback(name)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#remove-name-version">remove(name, version)</a></li>
