@@ -467,6 +467,19 @@ must be listed in <code class="docutils literal notranslate"><span class="pre">f
 The settings are hashed as raw file bytes, the same as every other package file.
 No canonical JSON form is needed, because the settings are not embedded in the
 manifest.</p>
+<p><code class="docutils literal notranslate"><span class="pre">workload_kind</span></code> selects the contract the package must meet. <code class="docutils literal notranslate"><span class="pre">tensor_graph</span></code>
+packages (for example ONNX models) declare <code class="docutils literal notranslate"><span class="pre">interface</span></code> with fixed tensor shapes
+and dtypes, and must contain a file with <code class="docutils literal notranslate"><span class="pre">artifact_format:</span> <span class="pre">onnx</span></code>. <code class="docutils literal notranslate"><span class="pre">causal_lm</span></code>
+packages (for example gguf language models) declare <code class="docutils literal notranslate"><span class="pre">memory_contract</span></code> with
+<code class="docutils literal notranslate"><span class="pre">context_window_max</span></code> (tokens), must not declare <code class="docutils literal notranslate"><span class="pre">interface</span></code>, and must contain a
+file with <code class="docutils literal notranslate"><span class="pre">artifact_format:</span> <span class="pre">gguf</span></code>. <code class="docutils literal notranslate"><span class="pre">memory_contract.alignment_bytes</span></code> is optional
+for both kinds. <code class="docutils literal notranslate"><span class="pre">backend_preference</span></code> is an ordered, non-empty list of backend
+IDs (for example <code class="docutils literal notranslate"><span class="pre">[&quot;IGPU&quot;,</span> <span class="pre">&quot;CPU&quot;]</span></code>); the first available backend is used.</p>
+<p>The KV-cache budget is not part of the package. It depends on the device, so it
+is provided at runtime by the system monitoring component and checked at Load
+(see Residency). <code class="docutils literal notranslate"><span class="pre">fallback_slot</span></code> is not part of the manifest either: a manifest
+is signed before any version is verified or approved, so the rollback target is
+chosen on the device by the approval lifecycle.</p>
 <p>Schema syntax checks do not enforce ordering, path uniqueness, digest equality,
 SemVer comparisons or object existence: verify these at the API boundary.
 The same holds for <code class="docutils literal notranslate"><span class="pre">bom</span></code> being one of the <code class="docutils literal notranslate"><span class="pre">files</span></code> paths.

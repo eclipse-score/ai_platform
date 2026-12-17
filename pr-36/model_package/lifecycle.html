@@ -491,9 +491,14 @@ model file digest and the aggregate hash and check the installed runtime against
 the runtime constraint. Mark verified only after every check succeeds.
 Re-verifying unchanged content is idempotent. Failure leaves registered content
 unverified and invalidates any prior verification record for that version.
-The BOM is listed in <code class="docutils literal notranslate"><span class="pre">files</span></code>, so its digest is recomputed like a model file’s.</p>
+The BOM is listed in <code class="docutils literal notranslate"><span class="pre">files</span></code>, so its digest is recomputed like a model file’s.
+For each <code class="docutils literal notranslate"><span class="pre">files</span></code> entry with <code class="docutils literal notranslate"><span class="pre">artifact_format:</span> <span class="pre">gguf</span></code>, verify reads the file header and
+checks the magic, the supported format version, and that the context length in the
+header covers <code class="docutils literal notranslate"><span class="pre">memory_contract.context_window_max</span></code>. A mismatch fails with
+<code class="docutils literal notranslate"><span class="pre">ARTIFACT_INCOMPATIBLE</span></code>. Verify does not check memory against any budget: the
+KV-cache requirement is checked at Load time, see Residency.</p>
 <p>Errors: <code class="docutils literal notranslate"><span class="pre">NOT_FOUND</span></code>, <code class="docutils literal notranslate"><span class="pre">SIGNATURE_INVALID</span></code>, <code class="docutils literal notranslate"><span class="pre">HASH_MISMATCH</span></code>,
-<code class="docutils literal notranslate"><span class="pre">RUNTIME_INCOMPATIBLE</span></code>, <code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">RUNTIME_INCOMPATIBLE</span></code>, <code class="docutils literal notranslate"><span class="pre">ARTIFACT_INCOMPATIBLE</span></code>, <code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
 </section>
 <section id="approve-and-decline">
 <h2>approve and decline<a class="headerlink" href="#approve-and-decline" title="Link to this heading">#</a></h2>
@@ -585,6 +590,34 @@ version), <code class="docutils literal notranslate"><span class="pre">&gt;=X.Y.
 version with the same major version). Versions compare with SemVer precedence.
 An invalid constraint is <code class="docutils literal notranslate"><span class="pre">INVALID_ARGUMENT</span></code>.</p>
 </section>
+<section id="residency">
+<h2>Residency<a class="headerlink" href="#residency" title="Link to this heading">#</a></h2>
+<p>A loaded version occupies memory until it is unloaded. Residency is governed by a
+byte budget reported by the system monitoring component. The budget is not part of
+the package.</p>
+<p>A causal language model also needs KV-cache memory that grows with the context
+window. At Load, the KV-cache size is computed from the gguf header (block count,
+KV head count, head dimensions) for the context window in the manifest, and that
+size is added to the version’s footprint before the budget check. If the sum does
+not fit after eviction, Load fails with <code class="docutils literal notranslate"><span class="pre">RESIDENCY_EXHAUSTED</span></code>. Each loaded version reports its
+resident bytes (weights and working set), the time of its last use, a priority
+and whether it may be evicted at this moment. A version may not be evicted while
+it has in-flight requests, or while it is inside a warm-up window.</p>
+<p>When a Load would exceed the budget, eviction runs in two passes over the loaded
+versions, lowest priority first and, within a priority, least recently used first.
+The first pass releases working memory that does not require unloading, if the
+version supports it. The second pass unloads evictable versions. The active version
+and the current rollback target are never evicted. A candidate that is being
+activated is pinned until activation completes. If the budget still cannot be met
+after eviction, the Load fails with <code class="docutils literal notranslate"><span class="pre">RESIDENCY_EXHAUSTED</span></code>, and no selection
+changes.</p>
+<p>Concurrent Load calls for the same verified version share one load. Later callers
+wait for that load; they do not start another one. The slow part of a load does
+not hold the lock that protects the residency table.</p>
+<p>This design follows the residency and eviction approach of the JibarOS runtime
+(<code class="docutils literal notranslate"><span class="pre">oird</span></code>, <code class="docutils literal notranslate"><span class="pre">runtime/budget.h</span></code> and <code class="docutils literal notranslate"><span class="pre">runtime/resource.h</span></code>, Apache-2.0). The
+specification describes behavior only and does not reuse that code.</p>
+</section>
 <section id="error-codes">
 <h2>Error codes<a class="headerlink" href="#error-codes" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -600,6 +633,8 @@ An invalid constraint is <code class="docutils literal notranslate"><span class=
 <li><p><code class="docutils literal notranslate"><span class="pre">ROLLBACK_FORBIDDEN</span></code>: predecessor, or the activated version, is below the signed floor.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">NO_ACTIVE_VERSION</span></code>: no selected version exists.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">VERSION_IN_USE</span></code>: the version is active or is the current rollback target.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RESIDENCY_EXHAUSTED</span></code>: the budget cannot be met even after eviction.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ARTIFACT_INCOMPATIBLE</span></code>: an artifact header does not match the manifest.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">VERSION_UNSATISFIED</span></code>: selected version fails the Load constraint.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">INVALID_ARGUMENT</span></code>: malformed name/version in non-register calls.</p></li>
 </ul>
@@ -661,6 +696,7 @@ An invalid constraint is <code class="docutils literal notranslate"><span class=
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rollback-name">rollback(name)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#remove-name-version">remove(name, version)</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#load-integration">Load integration</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#residency">Residency</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#error-codes">Error codes</a></li>
 </ul>
   </nav></div>

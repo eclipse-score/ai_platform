@@ -439,7 +439,7 @@
 score_platform 0.7.4. Its docs-as-code 8.6.0 metamodel uses <code class="docutils literal notranslate"><span class="pre">derived_from</span></code>
 for component-to-feature requirement traceability (not <code class="docutils literal notranslate"><span class="pre">satisfies</span></code>).
 This specification still awaits partner review.</p>
-<div class="need_container docutils container" id="SNCB-aa1f9f2d">
+<div class="need_container docutils container" id="SNCB-59cf1890">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__manifest">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -486,7 +486,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-6245cf69">
+<div class="need_container docutils container" id="SNCB-7e6cbea7">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__stage">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -533,7 +533,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-88bff360">
+<div class="need_container docutils container" id="SNCB-92329be0">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__verify">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -562,7 +562,7 @@ This specification still awaits partner review.</p>
 </td>
 <td class="meta" colspan="3"></td>
 </tr>
-<tr class="content row-odd"><td class="content" colspan="6"><p>The component shall verify every model file digest, the BOM digest, the aggregate hash and runtime compatibility before marking a version verified.</p>
+<tr class="content row-odd"><td class="content" colspan="6"><p>The component shall verify every model file digest, the BOM digest, the aggregate hash, runtime compatibility and the artifact header of each gguf file against the manifest before marking a version verified.</p>
 <p>Derivation: <code class="docutils literal notranslate"><span class="pre">feat_req__ai_platform__model_verification</span></code>.</p>
 </td>
 </tr>
@@ -580,7 +580,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-dc1636f2">
+<div class="need_container docutils container" id="SNCB-55d504cf">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__signature">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -627,7 +627,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-cb0a5631">
+<div class="need_container docutils container" id="SNCB-d5e507e7">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__activate">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -674,7 +674,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-59801a98">
+<div class="need_container docutils container" id="SNCB-089c6f1f">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__rollback">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -721,7 +721,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-ef7e9a89">
+<div class="need_container docutils container" id="SNCB-77688464">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__load">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -768,7 +768,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-efffa471">
+<div class="need_container docutils container" id="SNCB-8fcaf488">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__bom">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -815,7 +815,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-31da0ac1">
+<div class="need_container docutils container" id="SNCB-e2411542">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__approval">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -862,7 +862,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-35eb393d">
+<div class="need_container docutils container" id="SNCB-d6b3817f">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__remove">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -909,7 +909,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-4c49e3fc">
+<div class="need_container docutils container" id="SNCB-b606c6f5">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__settings">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
