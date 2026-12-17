@@ -74,8 +74,8 @@ The schemas follow the same split. ``schema/manifest.schema.json`` is the packag
 (image side): it describes what is shipped and declared. The records the runtime
 and the approvers produce are separate schemas: ``schema/approval.schema.json`` for
 approval predicates and ``schema/verification-record.schema.json`` for verification
-records. Deployment budgets and admission inputs have no schema yet, because the
-deployment architecture that defines them is not part of this specification.
+records. The admission exchange has an API schema, ``schema/admission.schema.json``.
+Its budget values come from the deployment, and their source is not specified here.
 
 ``resource_contract`` is an optional, signed declaration of what the model needs:
 ``memory_bytes_max`` (weights and working memory) and ``latency_ms_max`` (per request).

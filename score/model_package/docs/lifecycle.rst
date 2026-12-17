@@ -166,9 +166,13 @@ Activation is subject to the same floor as rollback: a version below the signed
 precedence, is refused with ``ROLLBACK_FORBIDDEN``. Without this, activation
 could downgrade past the floor that rollback enforces.
 Before the switch, the deployment may run an admission check on the candidate. The
-check compares the candidate's declared ``resource_contract`` with the budget of
-this deployment. The budget is defined by the overall system architecture and is
-not checked by this specification. If the check fails, activation fails with
+exchange is specified in ``schema/admission.schema.json``. The request carries the
+candidate's name, version, hash and declared ``resource_contract``, and the budget
+values the deployment supplies. Where those values come from is not specified here.
+Each declared limit is compared with the budget value of the same meaning, as the
+deployment maps them. A declared limit without a budget value is rejected with
+``MISSING_BUDGET`` (fail closed). The result is ``accept`` or ``reject`` with reasons
+``MEMORY``, ``LATENCY`` or ``MISSING_BUDGET``. If the check fails, activation fails with
 ``ADMISSION_REJECTED``, the previously active version stays active, and the
 candidate is not recorded in the activation history, so rollback cannot select it.
 

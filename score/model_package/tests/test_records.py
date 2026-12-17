@@ -113,3 +113,43 @@ class VerificationRecordTest(unittest.TestCase):
                 del record[field]
                 self.assertFalse(self.validator.is_valid(record))
 
+
+
+class AdmissionApiTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        schema = json.loads((ROOT / "schema/admission.schema.json").read_text())
+        Draft202012Validator.check_schema(schema)
+        cls.validator = Draft202012Validator(schema)
+        cls.request = {
+            "schema_version": "0",
+            "candidate": {
+                "name": "tiny-classifier",
+                "version": "1.0.0",
+                "hash": "sha256:" + "1" * 64,
+                "resource_contract": {"memory_bytes_max": 67108864, "latency_ms_max": 5},
+            },
+            "budget": {"memory_bytes": 268435456, "latency_ms": 10},
+        }
+
+    def test_request_and_results(self):
+        self.assertTrue(self.validator.is_valid(self.request))
+        self.assertTrue(self.validator.is_valid({"schema_version": "0", "decision": "accept"}))
+        self.assertTrue(self.validator.is_valid(
+            {"schema_version": "0", "decision": "reject", "reasons": ["LATENCY"]}))
+
+    def test_invalid(self):
+        bad_request = copy.deepcopy(self.request)
+        bad_request["budget"] = {}
+        self.assertFalse(self.validator.is_valid(bad_request))
+        bad_request = copy.deepcopy(self.request)
+        bad_request["budget"]["Memory Bytes"] = 1
+        self.assertFalse(self.validator.is_valid(bad_request))
+        bad_request = copy.deepcopy(self.request)
+        bad_request["schema_version"] = "1"
+        self.assertFalse(self.validator.is_valid(bad_request))
+        self.assertFalse(self.validator.is_valid({"schema_version": "0", "decision": "reject"}))
+        self.assertFalse(self.validator.is_valid(
+            {"schema_version": "0", "decision": "accept", "reasons": ["MEMORY"]}))
+        self.assertFalse(self.validator.is_valid(
+            {"schema_version": "0", "decision": "reject", "reasons": ["CPU"]}))
