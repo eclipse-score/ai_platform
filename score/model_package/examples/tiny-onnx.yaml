@@ -18,7 +18,7 @@ files:
     hash: sha256:2222222222222222222222222222222222222222222222222222222222222222
   - path: model/tiny.onnx
     hash: sha256:1111111111111111111111111111111111111111111111111111111111111111
-runtime: onnxruntime>=1.17.0
+runtime: onnxruntime>=1.17.0,<2.0.0
 interface:
   inputs:
     - name: features
@@ -30,6 +30,8 @@ interface:
       shape: [1, 3]
 safety: QM
 signature: signatures/manifest.sig
+signature_scheme: ed25519
+key_id: 0123456789abcdef
 rollback:
   min_version: 1.0.0
 bom: bom/ai-bom.spdx.json

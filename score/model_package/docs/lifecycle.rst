@@ -36,6 +36,11 @@ name is active. Failed calls preserve the active selection. Verification
 records bind immutable content, runtime and trust policy; changes to any of
 these invalidate verification, including for an active version.
 
+A verification record holds the aggregate ``hash`` checked, the ``key_id`` that
+verified the signature, the runtime ID and version checked, and the identifier of
+the trust policy used. Two implementations that agree on these fields can share a
+store. Load compares the installed runtime version with the recorded one.
+
 register(package)
 =================
 
@@ -97,10 +102,13 @@ Errors: ``NOT_FOUND``, ``NOT_VERIFIED``, ``ROLLBACK_FORBIDDEN``, ``STORAGE_ERROR
 rollback(name)
 ==============
 
-Choose the most recent previously active, currently verified version approved
-as last known good by OEM health policy. Activation alone does not prove health;
-approval is integration policy, not a fifth lifecycle call. The candidate must
-be at least the current active manifest's signed ``rollback.min_version``
+Choose the most recent previously active, currently verified version that has an
+approval record. Activation alone does not prove health; approval is integration
+policy, not a fifth lifecycle call. An approval record holds the name, the
+version, the approving principal and the time of approval. It is persisted, and
+it survives restart. OEM health policy or a test may write it through an
+integration-defined operation; rollback reads only these records. The candidate
+must be at least the current active manifest's signed ``rollback.min_version``
 using SemVer precedence. Never use only the candidate's floor. Switch using
 activation's atomic semantics. No active selection or eligible predecessor
 returns ``NO_ROLLBACK_TARGET``; a predecessor below the floor returns
@@ -108,6 +116,18 @@ returns ``NO_ROLLBACK_TARGET``; a predecessor below the floor returns
 
 Errors: ``NO_ROLLBACK_TARGET``, ``ROLLBACK_FORBIDDEN``, ``NOT_VERIFIED``,
 ``STORAGE_ERROR``.
+
+remove(name, version)
+=====================
+
+Remove a registered or inactive version from the store. The active version and
+the version that rollback would select now are refused with ``VERSION_IN_USE``.
+The identity record keeps the aggregate hash of the removed version, so the same
+name and version can only be registered again with the same bytes: an identity
+outlives its files. Removal takes effect in one atomic step before the files are
+deleted, so an interrupted removal leaves no partial package.
+
+Errors: ``NOT_FOUND``, ``VERSION_IN_USE``, ``STORAGE_ERROR``.
 
 Load integration
 ================
@@ -117,6 +137,11 @@ currently verified version satisfying the constraint. No selection returns
 ``NO_ACTIVE_VERSION``; stale verification returns ``NOT_VERIFIED``; constraint
 mismatch returns ``VERSION_UNSATISFIED``. Load never implicitly registers,
 activates, rolls back or selects an inactive version.
+
+``VersionConstraint`` is one of ``*`` (any version), ``=X.Y.Z`` (exactly that
+version), ``>=X.Y.Z`` (at least that version) or ``^X.Y.Z`` (at least that
+version with the same major version). Versions compare with SemVer precedence.
+An invalid constraint is ``INVALID_ARGUMENT``.
 
 Error codes
 ===========
@@ -132,5 +157,6 @@ Error codes
 * ``NO_ROLLBACK_TARGET``: no approved predecessor available.
 * ``ROLLBACK_FORBIDDEN``: predecessor, or the activated version, is below the signed floor.
 * ``NO_ACTIVE_VERSION``: no selected version exists.
+* ``VERSION_IN_USE``: the version is active or is the current rollback target.
 * ``VERSION_UNSATISFIED``: selected version fails the Load constraint.
 * ``INVALID_ARGUMENT``: malformed name/version in non-register calls.

@@ -62,8 +62,17 @@ validators on constrained targets can apply the schema unchanged.
 Patterns must match the whole string: ECMA-262 and RE2 do, but Python's
 ``re.search``, which jsonschema uses, also accepts a trailing newline
 (``"model/tiny.onnx\n"``). Python validators must use full matching.
-``runtime`` is a runtime ID followed by a minimum SemVer requirement, for example
-``onnxruntime>=1.17.0``. Runtime compatibility also includes supported operators
+``signature_scheme`` names the algorithm of the detached signature (``ed25519``
+in this profile), and ``key_id`` names the signing key: the first 8 bytes of the
+SHA-256 of the raw public key, as 16 lowercase hex characters. Both are signed
+with the manifest, so a verifier selects the trust anchor with that ``key_id``
+instead of trying every key, and key rotation or several signatures can be
+expressed. The key id is a selector, not a trust decision: the signature must
+still verify against that key in the OEM trust policy.
+``runtime`` is a runtime ID followed by a SemVer requirement: a minimum, for
+example ``onnxruntime>=1.17.0``, optionally with an exclusive upper bound, for
+example ``onnxruntime>=1.17.0,<2.0.0``. The upper bound lets a package exclude a
+known-bad runtime release or a future major version. Runtime compatibility also includes supported operators
 and tensor types. Tensor shape entries are positive fixed dimensions or named
 dynamic dimensions; an empty shape denotes a scalar. ``safety`` is QM in this
 profile. No ASIL claim follows from package verification.
