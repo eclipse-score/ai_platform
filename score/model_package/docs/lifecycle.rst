@@ -89,9 +89,14 @@ the runtime constraint. Mark verified only after every check succeeds.
 Re-verifying unchanged content is idempotent. Failure leaves registered content
 unverified and invalidates any prior verification record for that version.
 The BOM is listed in ``files``, so its digest is recomputed like a model file's.
+For each ``files`` entry with ``artifact_format: gguf``, verify reads the file header and
+checks the magic, the supported format version, and that the context length in the
+header covers ``memory_contract.context_window_max``. A mismatch fails with
+``ARTIFACT_INCOMPATIBLE``. Verify does not check memory against any budget: the
+KV-cache requirement is checked at Load time, see Residency.
 
 Errors: ``NOT_FOUND``, ``SIGNATURE_INVALID``, ``HASH_MISMATCH``,
-``RUNTIME_INCOMPATIBLE``, ``STORAGE_ERROR``.
+``RUNTIME_INCOMPATIBLE``, ``ARTIFACT_INCOMPATIBLE``, ``STORAGE_ERROR``.
 
 approve and decline
 ===================
@@ -201,7 +206,14 @@ Residency
 =========
 
 A loaded version occupies memory until it is unloaded. Residency is governed by a
-byte budget that the deployment configures. Each loaded version reports its
+byte budget reported by the system monitoring component. The budget is not part of
+the package.
+
+A causal language model also needs KV-cache memory that grows with the context
+window. At Load, the KV-cache size is computed from the gguf header (block count,
+KV head count, head dimensions) for the context window in the manifest, and that
+size is added to the version's footprint before the budget check. If the sum does
+not fit after eviction, Load fails with ``RESIDENCY_EXHAUSTED``. Each loaded version reports its
 resident bytes (weights and working set), the time of its last use, a priority
 and whether it may be evicted at this moment. A version may not be evicted while
 it has in-flight requests, or while it is inside a warm-up window.
@@ -239,5 +251,6 @@ Error codes
 * ``NO_ACTIVE_VERSION``: no selected version exists.
 * ``VERSION_IN_USE``: the version is active or is the current rollback target.
 * ``RESIDENCY_EXHAUSTED``: the budget cannot be met even after eviction.
+* ``ARTIFACT_INCOMPATIBLE``: an artifact header does not match the manifest.
 * ``VERSION_UNSATISFIED``: selected version fails the Load constraint.
 * ``INVALID_ARGUMENT``: malformed name/version in non-register calls.

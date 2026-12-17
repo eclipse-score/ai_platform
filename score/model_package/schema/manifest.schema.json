@@ -10,7 +10,8 @@
     "hash",
     "files",
     "runtime",
-    "interface",
+    "workload_kind",
+    "backend_preference",
     "safety",
     "signature",
     "signature_scheme",
@@ -49,6 +50,12 @@
           "hash": {
             "type": "string",
             "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "artifact_format": {
+            "enum": [
+              "onnx",
+              "gguf"
+            ]
           }
         }
       }
@@ -116,6 +123,35 @@
     "settings": {
       "type": "string",
       "minLength": 1
+    },
+    "workload_kind": {
+      "enum": [
+        "tensor_graph",
+        "causal_lm"
+      ]
+    },
+    "backend_preference": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]*$"
+      }
+    },
+    "memory_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "context_window_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "alignment_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     }
   },
   "$defs": {
@@ -165,5 +201,83 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "workload_kind": {
+            "const": "tensor_graph"
+          }
+        },
+        "required": [
+          "workload_kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "interface"
+        ],
+        "properties": {
+          "files": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "artifact_format"
+              ],
+              "properties": {
+                "artifact_format": {
+                  "const": "onnx"
+                }
+              }
+            },
+            "minContains": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "workload_kind": {
+            "const": "causal_lm"
+          }
+        },
+        "required": [
+          "workload_kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "memory_contract"
+        ],
+        "not": {
+          "required": [
+            "interface"
+          ]
+        },
+        "properties": {
+          "memory_contract": {
+            "required": [
+              "context_window_max"
+            ]
+          },
+          "files": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "artifact_format"
+              ],
+              "properties": {
+                "artifact_format": {
+                  "const": "gguf"
+                }
+              }
+            },
+            "minContains": 1
+          }
+        }
+      }
+    }
+  ]
 }

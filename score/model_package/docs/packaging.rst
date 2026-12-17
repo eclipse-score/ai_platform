@@ -61,6 +61,21 @@ The settings are hashed as raw file bytes, the same as every other package file.
 No canonical JSON form is needed, because the settings are not embedded in the
 manifest.
 
+``workload_kind`` selects the contract the package must meet. ``tensor_graph``
+packages (for example ONNX models) declare ``interface`` with fixed tensor shapes
+and dtypes, and must contain a file with ``artifact_format: onnx``. ``causal_lm``
+packages (for example gguf language models) declare ``memory_contract`` with
+``context_window_max`` (tokens), must not declare ``interface``, and must contain a
+file with ``artifact_format: gguf``. ``memory_contract.alignment_bytes`` is optional
+for both kinds. ``backend_preference`` is an ordered, non-empty list of backend
+IDs (for example ``["IGPU", "CPU"]``); the first available backend is used.
+
+The KV-cache budget is not part of the package. It depends on the device, so it
+is provided at runtime by the system monitoring component and checked at Load
+(see Residency). ``fallback_slot`` is not part of the manifest either: a manifest
+is signed before any version is verified or approved, so the rollback target is
+chosen on the device by the approval lifecycle.
+
 Schema syntax checks do not enforce ordering, path uniqueness, digest equality,
 SemVer comparisons or object existence: verify these at the API boundary.
 The same holds for ``bom`` being one of the ``files`` paths.

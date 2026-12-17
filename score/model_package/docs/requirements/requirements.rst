@@ -58,7 +58,7 @@ This specification still awaits partner review.
    :derived_from: feat_req__ai_platform__model_verification
    :satisfied_by: comp__model_package
 
-   The component shall verify every model file digest, the BOM digest, the aggregate hash and runtime compatibility before marking a version verified.
+   The component shall verify every model file digest, the BOM digest, the aggregate hash, runtime compatibility and the artifact header of each gguf file against the manifest before marking a version verified.
 
    Derivation: ``feat_req__ai_platform__model_verification``.
 

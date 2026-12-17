@@ -20,7 +20,10 @@ files:
     hash: sha256:3333333333333333333333333333333333333333333333333333333333333333
   - path: model/tiny.onnx
     hash: sha256:1111111111111111111111111111111111111111111111111111111111111111
+    artifact_format: onnx
 runtime: onnxruntime>=1.17.0,<2.0.0
+workload_kind: tensor_graph
+backend_preference: [CPU]
 interface:
   inputs:
     - name: features
