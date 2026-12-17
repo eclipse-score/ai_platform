@@ -32,7 +32,7 @@ class ApprovalTest(unittest.TestCase):
             "version": "1.0.0",
             "hash": "sha256:" + "1" * 64,
             "status": "approved",
-            "approver": {"key_id": "0123456789abcdef", "role": "health-approver"},
+            "approver": {"cert_sha256": "0" * 64, "role": "health-approver"},
             "decided_at": "2026-12-17T10:00:00Z",
         }
 
@@ -46,9 +46,9 @@ class ApprovalTest(unittest.TestCase):
             ("status", "pending"),
             ("status", "revoked"),
             ("approver", "health-policy"),
-            ("approver", {"key_id": "0123", "role": "health-approver"}),
-            ("approver", {"key_id": "0123456789abcdef", "role": ""}),
-            ("approver", {"key_id": "0123456789abcdef"}),
+            ("approver", {"cert_sha256": "0123", "role": "health-approver"}),
+            ("approver", {"cert_sha256": "0" * 64, "role": ""}),
+            ("approver", {"cert_sha256": "0" * 64}),
             ("version", "1.0"),
             ("hash", "sha256:short"),
             ("decided_at", "17.12.2026"),

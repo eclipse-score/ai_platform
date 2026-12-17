@@ -98,34 +98,45 @@ approve and decline
 
 Approval is a decision by an approver, not a property of the package, and it is
 never written by the device on its own authority. An approval is an in-toto
-Statement wrapped in a DSSE envelope, stored as an OCI referrer of the package
-manifest (``subject``) with ``artifactType`` ``application/vnd.dsse.envelope.v1+json``.
-Its predicate is ``schema/approval.schema.json``, with ``predicateType``
-``https://eclipse-score.github.io/model-package/approval/v1``. Its statement
+Statement in a DSSE envelope, signed with the approver's certificate. It is
+stored as an OCI referrer of the package manifest (``subject``) in the layout
+that cosign uses for attestations with the OCI 1.1 referrers API: the
+``artifactType`` and the layer media type are
+``application/vnd.dev.sigstore.bundle.v0.3+json``, the layer is a Sigstore bundle
+carrying the DSSE envelope, and the manifest annotations are
+``dev.sigstore.bundle.content: dsse-envelope`` and
+``dev.sigstore.bundle.predicateType``. The predicate is
+``schema/approval.schema.json`` and its ``predicateType`` is
+``https://eclipse-score.github.io/model-package/approval/v1``. The statement
 ``subject`` is the aggregate ``hash`` of the package.
 
-``approve(name, version, envelope)`` and ``decline(name, version, envelope)``
-import such an envelope. The device verifies it, then stores it next to the
-version. The predicate ``status`` is ``approved`` or ``declined``. Both operations
-require the envelope's predicate ``hash`` to equal the stored aggregate hash of
-that version.
+``approve(name, version, bundle)`` and ``decline(name, version, bundle)`` import
+such a bundle. The device verifies it, then stores it next to the version. The
+predicate ``status`` is ``approved`` or ``declined``. The predicate ``hash`` must
+equal the stored aggregate hash of that version.
 
-Approver authentication: the envelope signature must verify with a key of the OEM
-trust policy, the key's ``key_id`` must equal the predicate ``approver.key_id``,
-and the trust policy must grant that key the role named in ``approver.role`` for
-this package. Otherwise the envelope is refused with ``SIGNATURE_INVALID``. An
-envelope with a wrong hash is refused with ``HASH_MISMATCH``.
+Approver authentication: the approver signs with an ECDSA P-256 key whose
+certificate must
 
-The current approval status of a version is the valid envelope with the latest
-``decided_at``. If two valid envelopes carry the same ``decided_at``, a decline
-wins. An approval binds to the aggregate hash: if the content changes, no
-envelope matches it, so no removal is needed. Re-verification alone does not
-change the approval.
+* chain to an approver CA listed in the OEM trust policy, and
+* be listed in the trust policy for the role named in ``approver.role``, by its
+  SHA-256 fingerprint ``approver.cert_sha256`` (the DER encoding of the leaf
+  certificate).
+
+The fingerprint in the predicate must equal the fingerprint of the signing
+certificate. Otherwise the bundle is refused with ``SIGNATURE_INVALID``. A bundle
+with a wrong hash is refused with ``HASH_MISMATCH``.
+
+The current approval status of a version is the valid bundle with the latest
+``decided_at``. If two valid bundles carry the same ``decided_at``, a decline
+wins. An approval binds to the aggregate hash: if the content changes, no bundle
+matches it, so no removal is needed. Re-verification alone does not change the
+approval.
 
 Approving an approved version and declining a declined version are idempotent.
 Declining does not change the selection: declining the active version leaves it
 active, but the version can no longer be a rollback target. A declined version
-can be approved again by a newer envelope, provided it is verified.
+can be approved again by a newer bundle, provided it is verified.
 
 Errors: ``NOT_FOUND``, ``NOT_VERIFIED``, ``SIGNATURE_INVALID``, ``HASH_MISMATCH``,
 ``STORAGE_ERROR``.

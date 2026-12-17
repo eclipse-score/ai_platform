@@ -34,13 +34,13 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "key_id",
+        "cert_sha256",
         "role"
       ],
       "properties": {
-        "key_id": {
+        "cert_sha256": {
           "type": "string",
-          "pattern": "^[a-f0-9]{16}$"
+          "pattern": "^[a-f0-9]{64}$"
         },
         "role": {
           "type": "string",
