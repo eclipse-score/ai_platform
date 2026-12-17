@@ -475,6 +475,12 @@ packages (for example gguf language models) declare <code class="docutils litera
 file with <code class="docutils literal notranslate"><span class="pre">artifact_format:</span> <span class="pre">gguf</span></code>. <code class="docutils literal notranslate"><span class="pre">memory_contract.alignment_bytes</span></code> is optional
 for both kinds. <code class="docutils literal notranslate"><span class="pre">backend_preference</span></code> is an ordered, non-empty list of backend
 IDs (for example <code class="docutils literal notranslate"><span class="pre">[&quot;IGPU&quot;,</span> <span class="pre">&quot;CPU&quot;]</span></code>); the first available backend is used.</p>
+<p>The schemas follow the same split. <code class="docutils literal notranslate"><span class="pre">schema/manifest.schema.json</span></code> is the package
+(image side): it describes what is shipped and declared. The records the runtime
+and the approvers produce are separate schemas: <code class="docutils literal notranslate"><span class="pre">schema/approval.schema.json</span></code> for
+approval predicates and <code class="docutils literal notranslate"><span class="pre">schema/verification-record.schema.json</span></code> for verification
+records. Deployment budgets and admission inputs have no schema yet, because the
+deployment architecture that defines them is not part of this specification.</p>
 <p><code class="docutils literal notranslate"><span class="pre">resource_contract</span></code> is an optional, signed declaration of what the model needs:
 <code class="docutils literal notranslate"><span class="pre">memory_bytes_max</span></code> (weights and working memory) and <code class="docutils literal notranslate"><span class="pre">latency_ms_max</span></code> (per request).
 Like the OCI image spec, which describes what an image is built for and leaves resource
