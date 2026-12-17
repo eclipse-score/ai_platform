@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "# *******************************************************************************\n# Copyright (c) 2026 Contributors to the Eclipse Foundation\n#\n# See the NOTICE file(s) distributed with this work for additional\n# information regarding copyright ownership.\n#\n# This program and the accompanying materials are made available under the\n# terms of the Apache License Version 2.0 which is available at\n# https://www.apache.org/licenses/LICENSE-2.0\n#\n# SPDX-License-Identifier: Apache-2.0\n# *******************************************************************************",
-  "title": "AI Model Package approval record (draft)",
+  "title": "AI Model Package approval predicate (draft)",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -31,8 +31,22 @@
       ]
     },
     "approver": {
-      "type": "string",
-      "minLength": 1
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key_id",
+        "role"
+      ],
+      "properties": {
+        "key_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{16}$"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     },
     "decided_at": {
       "type": "string",

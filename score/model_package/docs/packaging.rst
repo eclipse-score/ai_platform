@@ -54,6 +54,13 @@ is outside ``files``, and so are the config manifest and the OCI envelope: the
 signature covers the config manifest bytes, so listing that manifest would make
 the signed content depend on its own digest.
 
+``settings`` names the model's settings file, for example inference parameters,
+thresholds, preprocessing or the operating-domain description. It is required and
+must be listed in ``files``, so its digest is part of the signed aggregate ``hash``.
+The settings are hashed as raw file bytes, the same as every other package file.
+No canonical JSON form is needed, because the settings are not embedded in the
+manifest.
+
 Schema syntax checks do not enforce ordering, path uniqueness, digest equality,
 SemVer comparisons or object existence: verify these at the API boundary.
 The same holds for ``bom`` being one of the ``files`` paths.

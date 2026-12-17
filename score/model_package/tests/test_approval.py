@@ -32,7 +32,7 @@ class ApprovalTest(unittest.TestCase):
             "version": "1.0.0",
             "hash": "sha256:" + "1" * 64,
             "status": "approved",
-            "approver": "health-policy",
+            "approver": {"key_id": "0123456789abcdef", "role": "health-approver"},
             "decided_at": "2026-12-17T10:00:00Z",
         }
 
@@ -45,7 +45,10 @@ class ApprovalTest(unittest.TestCase):
         for field, value in [
             ("status", "pending"),
             ("status", "revoked"),
-            ("approver", ""),
+            ("approver", "health-policy"),
+            ("approver", {"key_id": "0123", "role": "health-approver"}),
+            ("approver", {"key_id": "0123456789abcdef", "role": ""}),
+            ("approver", {"key_id": "0123456789abcdef"}),
             ("version", "1.0"),
             ("hash", "sha256:short"),
             ("decided_at", "17.12.2026"),

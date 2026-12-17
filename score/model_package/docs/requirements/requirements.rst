@@ -131,3 +131,45 @@ This specification still awaits partner review.
    The component shall require a referenced SPDX 3.0 AI and Dataset profile BOM, covered by a digest in the manifest's files list, with references to model, datasets, runtime, training information and release status, excluding safety argumentation.
 
    Derivation: ``feat_req__ai_platform__model_verification``.
+
+.. comp_req:: Approval by authorized approver
+   :id: comp_req__model_package__approval
+   :reqtype: Functional
+   :security: YES
+   :safety: QM
+   :status: valid
+   :version: 1
+   :derived_from: feat_req__ai_platform__model_lifecycle
+   :satisfied_by: comp__model_package
+
+   The component shall accept an approval or decline only as a DSSE-signed in-toto attestation whose signing key holds the approver role for that package in the OEM trust policy and whose predicate hash equals the stored aggregate hash, and shall use only versions whose latest valid approval is ``approved`` as rollback targets.
+
+   Derivation: ``feat_req__ai_platform__model_lifecycle``.
+
+.. comp_req:: Remove version
+   :id: comp_req__model_package__remove
+   :reqtype: Functional
+   :security: NO
+   :safety: QM
+   :status: valid
+   :version: 1
+   :derived_from: feat_req__ai_platform__model_lifecycle
+   :satisfied_by: comp__model_package
+
+   The component shall remove a registered or inactive version in one atomic step, shall refuse to remove the active version or the current rollback target, and shall keep the aggregate hash of a removed version bound to its name and version.
+
+   Derivation: ``feat_req__ai_platform__model_lifecycle``.
+
+.. comp_req:: Hashed model settings
+   :id: comp_req__model_package__settings
+   :reqtype: Functional
+   :security: YES
+   :safety: QM
+   :status: valid
+   :version: 1
+   :derived_from: feat_req__ai_platform__model_verification
+   :satisfied_by: comp__model_package
+
+   The component shall require a settings file for every package, listed in the manifest's files list, so that its digest is covered by the aggregate hash and the signature before a version is marked verified.
+
+   Derivation: ``feat_req__ai_platform__model_verification``.

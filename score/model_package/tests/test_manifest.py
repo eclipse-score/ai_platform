@@ -43,6 +43,7 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(len(paths), len(set(paths)))
         self.assertIn(self.example["bom"], paths, "the BOM needs a file digest")
         self.assertNotIn(self.example["signature"], paths, "the signature stays outside files")
+        self.assertIn(self.example["settings"], paths, "the settings need a file digest")
 
     def test_empty(self):
         self.assertFalse(self.validator.is_valid({}))

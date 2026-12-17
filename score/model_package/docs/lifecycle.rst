@@ -93,31 +93,42 @@ The BOM is listed in ``files``, so its digest is recomputed like a model file's.
 Errors: ``NOT_FOUND``, ``SIGNATURE_INVALID``, ``HASH_MISMATCH``,
 ``RUNTIME_INCOMPATIBLE``, ``STORAGE_ERROR``.
 
-approve(name, version)
-======================
+approve and decline
+===================
 
-Record that the verified version is accepted for rollback, for example after
-OEM health policy has judged it. Approval is a decision by an authorized
-principal, not a property of the package. ``approve`` requires current
-verification, otherwise it returns ``NOT_VERIFIED``. It writes an approval
-record with status ``approved`` and the approving principal and time. Approving
-an approved version is idempotent.
+Approval is a decision by an approver, not a property of the package, and it is
+never written by the device on its own authority. An approval is an in-toto
+Statement wrapped in a DSSE envelope, stored as an OCI referrer of the package
+manifest (``subject``) with ``artifactType`` ``application/vnd.dsse.envelope.v1+json``.
+Its predicate is ``schema/approval.schema.json``, with ``predicateType``
+``https://eclipse-score.github.io/model-package/approval/v1``. Its statement
+``subject`` is the aggregate ``hash`` of the package.
 
-decline(name, version)
-======================
+``approve(name, version, envelope)`` and ``decline(name, version, envelope)``
+import such an envelope. The device verifies it, then stores it next to the
+version. The predicate ``status`` is ``approved`` or ``declined``. Both operations
+require the envelope's predicate ``hash`` to equal the stored aggregate hash of
+that version.
 
-Record that a version is not accepted for rollback, for example after a health
-problem. ``decline`` works on any registered version and writes an approval record
-with status ``declined``, with the principal and time. It does not change the
-selection: declining the active version leaves it active, but the version can no
-longer be a rollback target. Declining a declined version is idempotent. A
-declined version can be approved again, provided it is verified.
+Approver authentication: the envelope signature must verify with a key of the OEM
+trust policy, the key's ``key_id`` must equal the predicate ``approver.key_id``,
+and the trust policy must grant that key the role named in ``approver.role`` for
+this package. Otherwise the envelope is refused with ``SIGNATURE_INVALID``. An
+envelope with a wrong hash is refused with ``HASH_MISMATCH``.
 
-Approval binds to content. Any change that invalidates verification, as described
-under States, also removes the approval record of that version, so the version
-must be approved again after it is verified again.
+The current approval status of a version is the valid envelope with the latest
+``decided_at``. If two valid envelopes carry the same ``decided_at``, a decline
+wins. An approval binds to the aggregate hash: if the content changes, no
+envelope matches it, so no removal is needed. Re-verification alone does not
+change the approval.
 
-Errors: ``NOT_FOUND``, ``NOT_VERIFIED``, ``STORAGE_ERROR``.
+Approving an approved version and declining a declined version are idempotent.
+Declining does not change the selection: declining the active version leaves it
+active, but the version can no longer be a rollback target. A declined version
+can be approved again by a newer envelope, provided it is verified.
+
+Errors: ``NOT_FOUND``, ``NOT_VERIFIED``, ``SIGNATURE_INVALID``, ``HASH_MISMATCH``,
+``STORAGE_ERROR``.
 
 activate(name, version)
 =======================
