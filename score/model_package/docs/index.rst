@@ -36,8 +36,10 @@ implementation. The OEM OTA client invokes the API; S-CORE implements no OTA.
 Out of scope
 ============
 
-Store implementation, OTA backend, scheduling/resource budgets, ASIL-B, drift
-monitoring and encryption are excluded.
+Store implementation, OTA backend, scheduling, the deployment budget values and their
+source, ASIL-B, drift monitoring and encryption are excluded. Residency (memory budget
+and eviction) and the admission exchange are in scope; the values they compare against
+are not.
 
 Open questions
 ==============
@@ -46,4 +48,10 @@ Open questions
 * One OEM signing key versus multiple signatures?
 * Rollback on load failure only or also on health report? The OEM invokes
   rollback explicitly; this draft does not choose a trigger.
-* Partner review of the package profile, trust and last-known-good policies.
+* Source of the memory that is available at Load, and of the deployment budget values
+  used by admission (see lifecycle.rst).
+* Approver authentication model and the approval predicate type URI: placeholders until
+  partner review.
+* Verification of approval bundles with cosign and a certificate trust root: not yet
+  tested against the cosign CLI.
+* Partner review of the package profile, trust and approval policies.
