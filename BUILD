@@ -43,7 +43,13 @@ dash_license_checker(
 # Add target for formatting checks
 use_format_targets()
 
+filegroup(
+    name = "model_package_docs",
+    srcs = glob(["score/model_package/docs/**"]),
+)
+
 docs(
+    data = [":model_package_docs"],
     external_needs = [
         "@score_platform//:needs_json",
         "@score_process_description//:needs_json",
