@@ -499,30 +499,41 @@ The BOM is listed in <code class="docutils literal notranslate"><span class="pre
 <h2>approve and decline<a class="headerlink" href="#approve-and-decline" title="Link to this heading">#</a></h2>
 <p>Approval is a decision by an approver, not a property of the package, and it is
 never written by the device on its own authority. An approval is an in-toto
-Statement wrapped in a DSSE envelope, stored as an OCI referrer of the package
-manifest (<code class="docutils literal notranslate"><span class="pre">subject</span></code>) with <code class="docutils literal notranslate"><span class="pre">artifactType</span></code> <code class="docutils literal notranslate"><span class="pre">application/vnd.dsse.envelope.v1+json</span></code>.
-Its predicate is <code class="docutils literal notranslate"><span class="pre">schema/approval.schema.json</span></code>, with <code class="docutils literal notranslate"><span class="pre">predicateType</span></code>
-<code class="docutils literal notranslate"><span class="pre">https://eclipse-score.github.io/model-package/approval/v1</span></code>. Its statement
+Statement in a DSSE envelope, signed with the approver’s certificate. It is
+stored as an OCI referrer of the package manifest (<code class="docutils literal notranslate"><span class="pre">subject</span></code>) in the layout
+that cosign uses for attestations with the OCI 1.1 referrers API: the
+<code class="docutils literal notranslate"><span class="pre">artifactType</span></code> and the layer media type are
+<code class="docutils literal notranslate"><span class="pre">application/vnd.dev.sigstore.bundle.v0.3+json</span></code>, the layer is a Sigstore bundle
+carrying the DSSE envelope, and the manifest annotations are
+<code class="docutils literal notranslate"><span class="pre">dev.sigstore.bundle.content:</span> <span class="pre">dsse-envelope</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dev.sigstore.bundle.predicateType</span></code>. The predicate is
+<code class="docutils literal notranslate"><span class="pre">schema/approval.schema.json</span></code> and its <code class="docutils literal notranslate"><span class="pre">predicateType</span></code> is
+<code class="docutils literal notranslate"><span class="pre">https://eclipse-score.github.io/model-package/approval/v1</span></code>. The statement
 <code class="docutils literal notranslate"><span class="pre">subject</span></code> is the aggregate <code class="docutils literal notranslate"><span class="pre">hash</span></code> of the package.</p>
-<p><code class="docutils literal notranslate"><span class="pre">approve(name,</span> <span class="pre">version,</span> <span class="pre">envelope)</span></code> and <code class="docutils literal notranslate"><span class="pre">decline(name,</span> <span class="pre">version,</span> <span class="pre">envelope)</span></code>
-import such an envelope. The device verifies it, then stores it next to the
-version. The predicate <code class="docutils literal notranslate"><span class="pre">status</span></code> is <code class="docutils literal notranslate"><span class="pre">approved</span></code> or <code class="docutils literal notranslate"><span class="pre">declined</span></code>. Both operations
-require the envelope’s predicate <code class="docutils literal notranslate"><span class="pre">hash</span></code> to equal the stored aggregate hash of
-that version.</p>
-<p>Approver authentication: the envelope signature must verify with a key of the OEM
-trust policy, the key’s <code class="docutils literal notranslate"><span class="pre">key_id</span></code> must equal the predicate <code class="docutils literal notranslate"><span class="pre">approver.key_id</span></code>,
-and the trust policy must grant that key the role named in <code class="docutils literal notranslate"><span class="pre">approver.role</span></code> for
-this package. Otherwise the envelope is refused with <code class="docutils literal notranslate"><span class="pre">SIGNATURE_INVALID</span></code>. An
-envelope with a wrong hash is refused with <code class="docutils literal notranslate"><span class="pre">HASH_MISMATCH</span></code>.</p>
-<p>The current approval status of a version is the valid envelope with the latest
-<code class="docutils literal notranslate"><span class="pre">decided_at</span></code>. If two valid envelopes carry the same <code class="docutils literal notranslate"><span class="pre">decided_at</span></code>, a decline
-wins. An approval binds to the aggregate hash: if the content changes, no
-envelope matches it, so no removal is needed. Re-verification alone does not
-change the approval.</p>
+<p><code class="docutils literal notranslate"><span class="pre">approve(name,</span> <span class="pre">version,</span> <span class="pre">bundle)</span></code> and <code class="docutils literal notranslate"><span class="pre">decline(name,</span> <span class="pre">version,</span> <span class="pre">bundle)</span></code> import
+such a bundle. The device verifies it, then stores it next to the version. The
+predicate <code class="docutils literal notranslate"><span class="pre">status</span></code> is <code class="docutils literal notranslate"><span class="pre">approved</span></code> or <code class="docutils literal notranslate"><span class="pre">declined</span></code>. The predicate <code class="docutils literal notranslate"><span class="pre">hash</span></code> must
+equal the stored aggregate hash of that version.</p>
+<p>Approver authentication: the approver signs with an ECDSA P-256 key whose
+certificate must</p>
+<ul class="simple">
+<li><p>chain to an approver CA listed in the OEM trust policy, and</p></li>
+<li><p>be listed in the trust policy for the role named in <code class="docutils literal notranslate"><span class="pre">approver.role</span></code>, by its
+SHA-256 fingerprint <code class="docutils literal notranslate"><span class="pre">approver.cert_sha256</span></code> (the DER encoding of the leaf
+certificate).</p></li>
+</ul>
+<p>The fingerprint in the predicate must equal the fingerprint of the signing
+certificate. Otherwise the bundle is refused with <code class="docutils literal notranslate"><span class="pre">SIGNATURE_INVALID</span></code>. A bundle
+with a wrong hash is refused with <code class="docutils literal notranslate"><span class="pre">HASH_MISMATCH</span></code>.</p>
+<p>The current approval status of a version is the valid bundle with the latest
+<code class="docutils literal notranslate"><span class="pre">decided_at</span></code>. If two valid bundles carry the same <code class="docutils literal notranslate"><span class="pre">decided_at</span></code>, a decline
+wins. An approval binds to the aggregate hash: if the content changes, no bundle
+matches it, so no removal is needed. Re-verification alone does not change the
+approval.</p>
 <p>Approving an approved version and declining a declined version are idempotent.
 Declining does not change the selection: declining the active version leaves it
 active, but the version can no longer be a rollback target. A declined version
-can be approved again by a newer envelope, provided it is verified.</p>
+can be approved again by a newer bundle, provided it is verified.</p>
 <p>Errors: <code class="docutils literal notranslate"><span class="pre">NOT_FOUND</span></code>, <code class="docutils literal notranslate"><span class="pre">NOT_VERIFIED</span></code>, <code class="docutils literal notranslate"><span class="pre">SIGNATURE_INVALID</span></code>, <code class="docutils literal notranslate"><span class="pre">HASH_MISMATCH</span></code>,
 <code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
 </section>
