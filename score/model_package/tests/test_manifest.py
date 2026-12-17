@@ -110,7 +110,11 @@ class ManifestTest(unittest.TestCase):
         for length in range(7):
             for chars in itertools.product("a._-/", repeat=length):
                 path = "".join(chars)
-                self.assertEqual(bool(compiled.search(path)), bool(allowed(path)), repr(path))
+                self.assertEqual(bool(compiled.fullmatch(path)), bool(allowed(path)), repr(path))
+
+        # Whole-string matching: a trailing newline must not pass.
+        self.assertIsNone(compiled.fullmatch("model/tiny.onnx\n"))
+        self.assertIsNone(compiled.fullmatch("model/tiny.onnx\n\n"))
 
 
 if __name__ == "__main__":
