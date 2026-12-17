@@ -558,8 +558,15 @@ new complete transaction. Activating the current verified selection is idempoten
 Activation is subject to the same floor as rollback: a version below the signed
 <code class="docutils literal notranslate"><span class="pre">rollback.min_version</span></code> of the currently active manifest, compared with SemVer
 precedence, is refused with <code class="docutils literal notranslate"><span class="pre">ROLLBACK_FORBIDDEN</span></code>. Without this, activation
-could downgrade past the floor that rollback enforces.</p>
-<p>Errors: <code class="docutils literal notranslate"><span class="pre">NOT_FOUND</span></code>, <code class="docutils literal notranslate"><span class="pre">NOT_VERIFIED</span></code>, <code class="docutils literal notranslate"><span class="pre">ROLLBACK_FORBIDDEN</span></code>, <code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
+could downgrade past the floor that rollback enforces.
+Before the switch, the deployment may run an admission check on the candidate. The
+check compares the candidate’s declared <code class="docutils literal notranslate"><span class="pre">resource_contract</span></code> with the budget of
+this deployment. The budget is defined by the overall system architecture and is
+not checked by this specification. If the check fails, activation fails with
+<code class="docutils literal notranslate"><span class="pre">ADMISSION_REJECTED</span></code>, the previously active version stays active, and the
+candidate is not recorded in the activation history, so rollback cannot select it.</p>
+<p>Errors: <code class="docutils literal notranslate"><span class="pre">NOT_FOUND</span></code>, <code class="docutils literal notranslate"><span class="pre">NOT_VERIFIED</span></code>, <code class="docutils literal notranslate"><span class="pre">ROLLBACK_FORBIDDEN</span></code>, <code class="docutils literal notranslate"><span class="pre">ADMISSION_REJECTED</span></code>,
+<code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
 </section>
 <section id="rollback-name">
 <h2>rollback(name)<a class="headerlink" href="#rollback-name" title="Link to this heading">#</a></h2>
@@ -643,6 +650,7 @@ specification describes behavior only and does not reuse that code.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">VERSION_IN_USE</span></code>: the version is active or is the current rollback target.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">RESIDENCY_EXHAUSTED</span></code>: the budget cannot be met even after eviction.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ARTIFACT_INCOMPATIBLE</span></code>: an artifact header does not match the manifest.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ADMISSION_REJECTED</span></code>: the deployment admission check refused the candidate on resources or latency.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">VERSION_UNSATISFIED</span></code>: selected version fails the Load constraint.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">INVALID_ARGUMENT</span></code>: malformed name/version in non-register calls.</p></li>
 </ul>
