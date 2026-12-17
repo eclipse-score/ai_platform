@@ -197,6 +197,32 @@ version), ``>=X.Y.Z`` (at least that version) or ``^X.Y.Z`` (at least that
 version with the same major version). Versions compare with SemVer precedence.
 An invalid constraint is ``INVALID_ARGUMENT``.
 
+Residency
+=========
+
+A loaded version occupies memory until it is unloaded. Residency is governed by a
+byte budget that the deployment configures. Each loaded version reports its
+resident bytes (weights and working set), the time of its last use, a priority
+and whether it may be evicted at this moment. A version may not be evicted while
+it has in-flight requests, or while it is inside a warm-up window.
+
+When a Load would exceed the budget, eviction runs in two passes over the loaded
+versions, lowest priority first and, within a priority, least recently used first.
+The first pass releases working memory that does not require unloading, if the
+version supports it. The second pass unloads evictable versions. The active version
+and the current rollback target are never evicted. A candidate that is being
+activated is pinned until activation completes. If the budget still cannot be met
+after eviction, the Load fails with ``RESIDENCY_EXHAUSTED``, and no selection
+changes.
+
+Concurrent Load calls for the same verified version share one load. Later callers
+wait for that load; they do not start another one. The slow part of a load does
+not hold the lock that protects the residency table.
+
+This design follows the residency and eviction approach of the JibarOS runtime
+(``oird``, ``runtime/budget.h`` and ``runtime/resource.h``, Apache-2.0). The
+specification describes behavior only and does not reuse that code.
+
 Error codes
 ===========
 
@@ -212,5 +238,6 @@ Error codes
 * ``ROLLBACK_FORBIDDEN``: predecessor, or the activated version, is below the signed floor.
 * ``NO_ACTIVE_VERSION``: no selected version exists.
 * ``VERSION_IN_USE``: the version is active or is the current rollback target.
+* ``RESIDENCY_EXHAUSTED``: the budget cannot be met even after eviction.
 * ``VERSION_UNSATISFIED``: selected version fails the Load constraint.
 * ``INVALID_ARGUMENT``: malformed name/version in non-register calls.
