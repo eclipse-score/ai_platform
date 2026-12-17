@@ -431,7 +431,8 @@
 <p>The JSON Schema (draft 2020-12) is in
 <code class="docutils literal notranslate"><span class="pre">score/model_package/schema/manifest.schema.json</span></code>. The YAML example in
 <code class="docutils literal notranslate"><span class="pre">score/model_package/examples/tiny-onnx.yaml</span></code> describes a small ONNX
-classifier. All digests are synthetic placeholders; no model binary, signature
+classifier and <code class="docutils literal notranslate"><span class="pre">score/model_package/examples/tiny-llm.yaml</span></code> a small causal language
+model. All digests are synthetic placeholders; no model binary, signature
 or BOM is supplied. Schema validation is not cryptographic verification.</p>
 <section id="oci-profile">
 <h2>OCI profile<a class="headerlink" href="#oci-profile" title="Link to this heading">#</a></h2>
@@ -473,8 +474,8 @@ and dtypes, and must contain a file with <code class="docutils literal notransla
 packages (for example gguf language models) declare <code class="docutils literal notranslate"><span class="pre">memory_contract</span></code> with
 <code class="docutils literal notranslate"><span class="pre">context_window_max</span></code> (tokens), must not declare <code class="docutils literal notranslate"><span class="pre">interface</span></code>, and must contain a
 file with <code class="docutils literal notranslate"><span class="pre">artifact_format:</span> <span class="pre">gguf</span></code>. <code class="docutils literal notranslate"><span class="pre">memory_contract.alignment_bytes</span></code> is optional
-for both kinds. <code class="docutils literal notranslate"><span class="pre">backend_preference</span></code> is an ordered, non-empty list of backend
-IDs (for example <code class="docutils literal notranslate"><span class="pre">[&quot;IGPU&quot;,</span> <span class="pre">&quot;CPU&quot;]</span></code>); the first available backend is used.</p>
+for both kinds. <code class="docutils literal notranslate"><span class="pre">backend_preference</span></code> is required: an ordered, non-empty list of
+backend IDs (for example <code class="docutils literal notranslate"><span class="pre">[&quot;IGPU&quot;,</span> <span class="pre">&quot;CPU&quot;]</span></code>); the first available backend is used.</p>
 <p>The schemas follow the same split. <code class="docutils literal notranslate"><span class="pre">schema/manifest.schema.json</span></code> is the package
 (image side): it describes what is shipped and declared. The records the runtime
 and the approvers produce are separate schemas: <code class="docutils literal notranslate"><span class="pre">schema/approval.schema.json</span></code> for
@@ -489,9 +490,10 @@ the limits. Whether a declared contract fits a deployment is checked at activati
 <code class="docutils literal notranslate"><span class="pre">activate</span></code>).</p>
 <p>The KV-cache budget is not part of the package. It depends on the device, so it
 is checked at Load against the memory that is available at that time (see
-Residency). The source of that availability is not yet specified. <code class="docutils literal notranslate"><span class="pre">fallback_slot</span></code> is not part of the manifest either: a manifest
-is signed before any version is verified or approved, so the rollback target is
-chosen on the device by the approval lifecycle.</p>
+Residency). The source of that availability is not yet specified.</p>
+<p><code class="docutils literal notranslate"><span class="pre">fallback_slot</span></code> is not part of the manifest either: a manifest is signed before
+any version is verified or approved, so the rollback target is chosen on the device
+by the approval lifecycle.</p>
 <p>Schema syntax checks do not enforce ordering, path uniqueness, digest equality,
 SemVer comparisons or object existence: verify these at the API boundary.
 The same holds for <code class="docutils literal notranslate"><span class="pre">bom</span></code> being one of the <code class="docutils literal notranslate"><span class="pre">files</span></code> paths.
@@ -510,8 +512,8 @@ still verify against that key in the OEM trust policy.
 <code class="docutils literal notranslate"><span class="pre">runtime</span></code> is a runtime ID followed by a SemVer requirement: a minimum, for
 example <code class="docutils literal notranslate"><span class="pre">onnxruntime&gt;=1.17.0</span></code>, optionally with an exclusive upper bound, for
 example <code class="docutils literal notranslate"><span class="pre">onnxruntime&gt;=1.17.0,&lt;2.0.0</span></code>. The upper bound lets a package exclude a
-known-bad runtime release or a future major version. Runtime compatibility also includes supported operators
-and tensor types. Tensor shape entries are positive fixed dimensions or named
+known-bad runtime release or a future major version. Runtime compatibility also
+includes supported operators and tensor types. Tensor shape entries are positive fixed dimensions or named
 dynamic dimensions; an empty shape denotes a scalar. <code class="docutils literal notranslate"><span class="pre">safety</span></code> is QM in this
 profile. No ASIL claim follows from package verification.</p>
 </section>
@@ -550,9 +552,25 @@ profile. No ASIL claim follows from package verification.</p>
 <td><p>Signed config policy fields</p></td>
 <td><p>No safety argumentation in BOM</p></td>
 </tr>
-<tr class="row-odd"><td><p>signature</p></td>
-<td><p>Reference to detached-signature layer</p></td>
+<tr class="row-odd"><td><p>signature, signature_scheme, key_id</p></td>
+<td><p>Reference to detached-signature layer; scheme and key selector are signed config fields</p></td>
 <td><p>Not a replacement for API signature verification</p></td>
+</tr>
+<tr class="row-even"><td><p>settings</p></td>
+<td><p>Config-referenced file layer, covered by the aggregate hash</p></td>
+<td><p>Model configuration reference</p></td>
+</tr>
+<tr class="row-odd"><td><p>workload_kind, artifact_format, backend_preference</p></td>
+<td><p>Config fields; artifact_format on the matching file layer</p></td>
+<td><p>Model format and runtime selection metadata</p></td>
+</tr>
+<tr class="row-even"><td><p>interface, memory_contract, resource_contract</p></td>
+<td><p>Config contract fields (tensor shapes, context window, declared resource needs)</p></td>
+<td><p>Reference to model metadata; no new SPDX vocabulary</p></td>
+</tr>
+<tr class="row-odd"><td><p>approval (status per version)</p></td>
+<td><p>Referrer of the package manifest (Sigstore bundle with DSSE envelope)</p></td>
+<td><p>Not part of the package; runtime-side record</p></td>
 </tr>
 <tr class="row-even"><td><p>bom</p></td>
 <td><p>Reference to SPDX JSON layer</p></td>

@@ -453,8 +453,8 @@ declined  --approve (verified)--&gt;  approved
 name is active. Failed calls preserve the active selection. Verification
 records bind immutable content, runtime and trust policy; changes to any of
 these invalidate verification, including for an active version.</p>
-<p>A verification record is specified in <code class="docutils literal notranslate"><span class="pre">schema/verification-record.schema.json</span></code>. It holds the aggregate <code class="docutils literal notranslate"><span class="pre">hash</span></code> checked, the <code class="docutils literal notranslate"><span class="pre">key_id</span></code> that
-verified the signature, the runtime ID and version checked, and the identifier of
+<p>A verification record is specified in <code class="docutils literal notranslate"><span class="pre">schema/verification-record.schema.json</span></code>. It
+holds the aggregate <code class="docutils literal notranslate"><span class="pre">hash</span></code> checked, the <code class="docutils literal notranslate"><span class="pre">key_id</span></code> that verified the signature, the runtime ID and version checked, and the identifier of
 the trust policy used. Two implementations that agree on these fields can share a
 store. Load compares the installed runtime version with the recorded one.</p>
 </section>

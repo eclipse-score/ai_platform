@@ -428,7 +428,7 @@
 <h1>AI Model Package<a class="headerlink" href="#ai-model-package" title="Link to this heading">#</a></h1>
 <p>This draft defines a QM package and target-side lifecycle contract, not an
 implementation. The OEM OTA client invokes the API; S-CORE implements no OTA.</p>
-<div class="need_container docutils container" id="SNCB-22a8401c">
+<div class="need_container docutils container" id="SNCB-9a70b4a8">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp table" id="comp__model_package">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -501,8 +501,10 @@ implementation. The OEM OTA client invokes the API; S-CORE implements no OTA.</p
 </div>
 <section id="out-of-scope">
 <h2>Out of scope<a class="headerlink" href="#out-of-scope" title="Link to this heading">#</a></h2>
-<p>Store implementation, OTA backend, scheduling/resource budgets, ASIL-B, drift
-monitoring and encryption are excluded.</p>
+<p>Store implementation, OTA backend, scheduling, the deployment budget values and their
+source, ASIL-B, drift monitoring and encryption are excluded. Residency (memory budget
+and eviction) and the admission exchange are in scope; the values they compare against
+are not.</p>
 </section>
 <section id="open-questions">
 <h2>Open questions<a class="headerlink" href="#open-questions" title="Link to this heading">#</a></h2>
@@ -511,7 +513,13 @@ monitoring and encryption are excluded.</p>
 <li><p>One OEM signing key versus multiple signatures?</p></li>
 <li><p>Rollback on load failure only or also on health report? The OEM invokes
 rollback explicitly; this draft does not choose a trigger.</p></li>
-<li><p>Partner review of the package profile, trust and last-known-good policies.</p></li>
+<li><p>Source of the memory that is available at Load, and of the deployment budget values
+used by admission (see lifecycle.rst).</p></li>
+<li><p>Approver authentication model and the approval predicate type URI: placeholders until
+partner review.</p></li>
+<li><p>Verification of approval bundles with cosign and a certificate trust root: not yet
+tested against the cosign CLI.</p></li>
+<li><p>Partner review of the package profile, trust and approval policies.</p></li>
 </ul>
 </section>
 </section>
