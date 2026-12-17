@@ -47,3 +47,30 @@ jobs:
         run: pip install jsonschema==4.25.1 PyYAML==6.0.3
       - name: ✅ Run model package tests
         run: python -m unittest discover -s score/model_package/tests -v
+
+  license-check:
+    uses: eclipse-score/cicd-workflows/.github/workflows/license-check.yml@ace627933d0924894a3d066254f25d099732612e # license-check/v0.0.0
+    permissions:
+      pull-requests: write
+      issues: write
+    with:
+      repo-url: "${{ github.server_url }}/${{ github.repository }}"
+      bazel-target: "run --lockfile_mode=error //:license-check"
+    secrets:
+      dash-api-token: ${{ secrets.ECLIPSE_GITLAB_API_TOKEN }}
+
+  # Required check "License check mergeable": fails if the license check did not succeed.
+  license_can_merge:
+    name: License check mergeable
+    if: always()
+    needs:
+      - license-check
+    permissions: {}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail if the license check did not succeed
+        if: needs.license-check.result != 'success' && github.event_name != 'push'
+        run: |
+          echo "The license check did not succeed. Pull requests from forks are not checked."
+          exit 1
