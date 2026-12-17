@@ -77,6 +77,13 @@ same identity. Any verification record for that version is invalidated. An
 identity that was never authenticated, such as an unsigned squatting upload,
 is replaced by the next upload.
 
+Recovery from a failed or interrupted registration. Staging writes to an area that
+no other operation can see. A registration that fails or is interrupted before its
+publish step leaves no registered record. The implementation removes leftover
+staging content for an identity before it registers that identity again, either
+at the next start or at the next register call for it. A retry of a failed
+registration is a new registration: it does not reuse leftover staging content.
+
 Errors: ``INVALID_PACKAGE``, ``IDENTITY_CONFLICT``, ``STORAGE_ERROR``.
 
 verify(name, version)

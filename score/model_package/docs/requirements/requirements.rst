@@ -173,3 +173,45 @@ This specification still awaits partner review.
    The component shall require a settings file for every package, listed in the manifest's files list, so that its digest is covered by the aggregate hash and the signature before a version is marked verified.
 
    Derivation: ``feat_req__ai_platform__model_verification``.
+
+.. comp_req:: Residency budget
+   :id: comp_req__model_package__residency
+   :reqtype: Functional
+   :security: NO
+   :safety: QM
+   :status: valid
+   :version: 1
+   :derived_from: feat_req__ai_platform__model_lifecycle
+   :satisfied_by: comp__model_package
+
+   The component shall keep the memory of loaded versions within a configured byte budget, evict only versions that are evictable in priority and least-recently-used order, never evict the active version or the rollback target, and refuse a Load that cannot fit after eviction.
+
+   Derivation: ``feat_req__ai_platform__model_lifecycle``.
+
+.. comp_req:: Workload contract
+   :id: comp_req__model_package__workload
+   :reqtype: Functional
+   :security: YES
+   :safety: QM
+   :status: valid
+   :version: 1
+   :derived_from: feat_req__ai_platform__model_verification
+   :satisfied_by: comp__model_package
+
+   The component shall accept a package only if its artifact formats and contract fields match its workload kind, and shall check the header of each gguf file against the manifest before marking the version verified.
+
+   Derivation: ``feat_req__ai_platform__model_verification``.
+
+.. comp_req:: Staging recovery
+   :id: comp_req__model_package__recovery
+   :reqtype: Functional
+   :security: NO
+   :safety: QM
+   :status: valid
+   :version: 1
+   :derived_from: feat_req__ai_platform__model_lifecycle
+   :satisfied_by: comp__model_package
+
+   The component shall expose no registered record from a failed or interrupted registration, and shall remove leftover staging content for an identity before registering it again.
+
+   Derivation: ``feat_req__ai_platform__model_lifecycle``.
