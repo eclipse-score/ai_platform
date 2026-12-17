@@ -476,8 +476,8 @@ file with <code class="docutils literal notranslate"><span class="pre">artifact_
 for both kinds. <code class="docutils literal notranslate"><span class="pre">backend_preference</span></code> is an ordered, non-empty list of backend
 IDs (for example <code class="docutils literal notranslate"><span class="pre">[&quot;IGPU&quot;,</span> <span class="pre">&quot;CPU&quot;]</span></code>); the first available backend is used.</p>
 <p>The KV-cache budget is not part of the package. It depends on the device, so it
-is provided at runtime by the system monitoring component and checked at Load
-(see Residency). <code class="docutils literal notranslate"><span class="pre">fallback_slot</span></code> is not part of the manifest either: a manifest
+is checked at Load against the memory that is available at that time (see
+Residency). The source of that availability is not yet specified. <code class="docutils literal notranslate"><span class="pre">fallback_slot</span></code> is not part of the manifest either: a manifest
 is signed before any version is verified or approved, so the rollback target is
 chosen on the device by the approval lifecycle.</p>
 <p>Schema syntax checks do not enforce ordering, path uniqueness, digest equality,

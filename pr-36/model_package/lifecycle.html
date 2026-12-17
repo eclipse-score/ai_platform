@@ -593,16 +593,18 @@ An invalid constraint is <code class="docutils literal notranslate"><span class=
 <section id="residency">
 <h2>Residency<a class="headerlink" href="#residency" title="Link to this heading">#</a></h2>
 <p>A loaded version occupies memory until it is unloaded. Residency is governed by a
-byte budget reported by the system monitoring component. The budget is not part of
-the package.</p>
+byte budget. Where the budget comes from is not yet defined: until the device
+state that reports available memory is specified, the deployment configures it.
+The budget is not part of the package.</p>
 <p>A causal language model also needs KV-cache memory that grows with the context
 window. At Load, the KV-cache size is computed from the gguf header (block count,
 KV head count, head dimensions) for the context window in the manifest, and that
 size is added to the version’s footprint before the budget check. If the sum does
-not fit after eviction, Load fails with <code class="docutils literal notranslate"><span class="pre">RESIDENCY_EXHAUSTED</span></code>. Each loaded version reports its
-resident bytes (weights and working set), the time of its last use, a priority
-and whether it may be evicted at this moment. A version may not be evicted while
-it has in-flight requests, or while it is inside a warm-up window.</p>
+not fit after eviction, Load fails with <code class="docutils literal notranslate"><span class="pre">RESIDENCY_EXHAUSTED</span></code>.</p>
+<p>Each loaded version reports its resident bytes (weights and working set), the time
+of its last use, a priority and whether it may be evicted at this moment. A version
+may not be evicted while it has in-flight requests, or while it is inside a warm-up
+window.</p>
 <p>When a Load would exceed the budget, eviction runs in two passes over the loaded
 versions, lowest priority first and, within a priority, least recently used first.
 The first pass releases working memory that does not require unloading, if the
