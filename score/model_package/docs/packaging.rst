@@ -71,8 +71,8 @@ for both kinds. ``backend_preference`` is an ordered, non-empty list of backend
 IDs (for example ``["IGPU", "CPU"]``); the first available backend is used.
 
 The KV-cache budget is not part of the package. It depends on the device, so it
-is provided at runtime by the system monitoring component and checked at Load
-(see Residency). ``fallback_slot`` is not part of the manifest either: a manifest
+is checked at Load against the memory that is available at that time (see
+Residency). The source of that availability is not yet specified. ``fallback_slot`` is not part of the manifest either: a manifest
 is signed before any version is verified or approved, so the rollback target is
 chosen on the device by the approval lifecycle.
 

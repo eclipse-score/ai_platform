@@ -206,17 +206,20 @@ Residency
 =========
 
 A loaded version occupies memory until it is unloaded. Residency is governed by a
-byte budget reported by the system monitoring component. The budget is not part of
-the package.
+byte budget. Where the budget comes from is not yet defined: until the device
+state that reports available memory is specified, the deployment configures it.
+The budget is not part of the package.
 
 A causal language model also needs KV-cache memory that grows with the context
 window. At Load, the KV-cache size is computed from the gguf header (block count,
 KV head count, head dimensions) for the context window in the manifest, and that
 size is added to the version's footprint before the budget check. If the sum does
-not fit after eviction, Load fails with ``RESIDENCY_EXHAUSTED``. Each loaded version reports its
-resident bytes (weights and working set), the time of its last use, a priority
-and whether it may be evicted at this moment. A version may not be evicted while
-it has in-flight requests, or while it is inside a warm-up window.
+not fit after eviction, Load fails with ``RESIDENCY_EXHAUSTED``.
+
+Each loaded version reports its resident bytes (weights and working set), the time
+of its last use, a priority and whether it may be evicted at this moment. A version
+may not be evicted while it has in-flight requests, or while it is inside a warm-up
+window.
 
 When a Load would exceed the budget, eviction runs in two passes over the loaded
 versions, lowest priority first and, within a priority, least recently used first.
