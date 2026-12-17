@@ -70,3 +70,46 @@ class ApprovalTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VerificationRecordTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        schema = json.loads((ROOT / "schema/verification-record.schema.json").read_text())
+        Draft202012Validator.check_schema(schema)
+        cls.validator = Draft202012Validator(schema)
+        cls.record = {
+            "name": "tiny-classifier",
+            "version": "1.0.0",
+            "hash": "sha256:" + "1" * 64,
+            "key_id": "0123456789abcdef",
+            "runtime": {"id": "onnxruntime", "version": "1.17.0"},
+            "trust_policy_id": "oem-policy-2026",
+            "verified_at": "2026-12-17T10:00:00Z",
+        }
+
+    def test_valid(self):
+        self.assertTrue(self.validator.is_valid(self.record))
+
+    def test_invalid_values(self):
+        for field, value in [
+            ("key_id", "0123"),
+            ("hash", "sha256:short"),
+            ("runtime", {"id": "onnxruntime"}),
+            ("runtime", {"id": "onnxruntime", "version": "1.17", "extra": 1}),
+            ("trust_policy_id", ""),
+            ("verified_at", "17.12.2026"),
+            ("unexpected", True),
+        ]:
+            with self.subTest(field=field, value=value):
+                record = copy.deepcopy(self.record)
+                record[field] = value
+                self.assertFalse(self.validator.is_valid(record))
+
+    def test_missing_fields(self):
+        for field in self.record:
+            with self.subTest(field=field):
+                record = copy.deepcopy(self.record)
+                del record[field]
+                self.assertFalse(self.validator.is_valid(record))
+

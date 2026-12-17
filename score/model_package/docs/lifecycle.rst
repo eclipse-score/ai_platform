@@ -45,7 +45,7 @@ name is active. Failed calls preserve the active selection. Verification
 records bind immutable content, runtime and trust policy; changes to any of
 these invalidate verification, including for an active version.
 
-A verification record holds the aggregate ``hash`` checked, the ``key_id`` that
+A verification record is specified in ``schema/verification-record.schema.json``. It holds the aggregate ``hash`` checked, the ``key_id`` that
 verified the signature, the runtime ID and version checked, and the identifier of
 the trust policy used. Two implementations that agree on these fields can share a
 store. Load compares the installed runtime version with the recorded one.

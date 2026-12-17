@@ -70,6 +70,13 @@ file with ``artifact_format: gguf``. ``memory_contract.alignment_bytes`` is opti
 for both kinds. ``backend_preference`` is an ordered, non-empty list of backend
 IDs (for example ``["IGPU", "CPU"]``); the first available backend is used.
 
+The schemas follow the same split. ``schema/manifest.schema.json`` is the package
+(image side): it describes what is shipped and declared. The records the runtime
+and the approvers produce are separate schemas: ``schema/approval.schema.json`` for
+approval predicates and ``schema/verification-record.schema.json`` for verification
+records. Deployment budgets and admission inputs have no schema yet, because the
+deployment architecture that defines them is not part of this specification.
+
 ``resource_contract`` is an optional, signed declaration of what the model needs:
 ``memory_bytes_max`` (weights and working memory) and ``latency_ms_max`` (per request).
 Like the OCI image spec, which describes what an image is built for and leaves resource
