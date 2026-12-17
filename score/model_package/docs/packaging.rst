@@ -70,6 +70,13 @@ file with ``artifact_format: gguf``. ``memory_contract.alignment_bytes`` is opti
 for both kinds. ``backend_preference`` is an ordered, non-empty list of backend
 IDs (for example ``["IGPU", "CPU"]``); the first available backend is used.
 
+``resource_contract`` is an optional, signed declaration of what the model needs:
+``memory_bytes_max`` (weights and working memory) and ``latency_ms_max`` (per request).
+Like the OCI image spec, which describes what an image is built for and leaves resource
+limits to the runtime, the package declares its requirements and the deployment decides
+the limits. Whether a declared contract fits a deployment is checked at activation (see
+``activate``).
+
 The KV-cache budget is not part of the package. It depends on the device, so it
 is checked at Load against the memory that is available at that time (see
 Residency). The source of that availability is not yet specified. ``fallback_slot`` is not part of the manifest either: a manifest

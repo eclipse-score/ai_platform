@@ -165,8 +165,15 @@ Activation is subject to the same floor as rollback: a version below the signed
 ``rollback.min_version`` of the currently active manifest, compared with SemVer
 precedence, is refused with ``ROLLBACK_FORBIDDEN``. Without this, activation
 could downgrade past the floor that rollback enforces.
+Before the switch, the deployment may run an admission check on the candidate. The
+check compares the candidate's declared ``resource_contract`` with the budget of
+this deployment. The budget is defined by the overall system architecture and is
+not checked by this specification. If the check fails, activation fails with
+``ADMISSION_REJECTED``, the previously active version stays active, and the
+candidate is not recorded in the activation history, so rollback cannot select it.
 
-Errors: ``NOT_FOUND``, ``NOT_VERIFIED``, ``ROLLBACK_FORBIDDEN``, ``STORAGE_ERROR``.
+Errors: ``NOT_FOUND``, ``NOT_VERIFIED``, ``ROLLBACK_FORBIDDEN``, ``ADMISSION_REJECTED``,
+``STORAGE_ERROR``.
 
 rollback(name)
 ==============
@@ -262,5 +269,6 @@ Error codes
 * ``VERSION_IN_USE``: the version is active or is the current rollback target.
 * ``RESIDENCY_EXHAUSTED``: the budget cannot be met even after eviction.
 * ``ARTIFACT_INCOMPATIBLE``: an artifact header does not match the manifest.
+* ``ADMISSION_REJECTED``: the deployment admission check refused the candidate on resources or latency.
 * ``VERSION_UNSATISFIED``: selected version fails the Load constraint.
 * ``INVALID_ARGUMENT``: malformed name/version in non-register calls.

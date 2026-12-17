@@ -49,7 +49,10 @@ class ManifestTest(unittest.TestCase):
         self.assertFalse(self.validator.is_valid({}))
 
     def test_missing_fields(self):
+        optional = {"resource_contract"}
         for field in self.example:
+            if field in optional:
+                continue
             with self.subTest(field=field):
                 manifest = copy.deepcopy(self.example)
                 del manifest[field]
@@ -107,6 +110,18 @@ class ManifestTest(unittest.TestCase):
         tensor_without_interface = copy.deepcopy(self.example)
         tensor_without_interface.pop("interface")
         self.assertFalse(self.validator.is_valid(tensor_without_interface))
+
+    def test_resource_contract(self):
+        for contract in [{"memory_bytes_max": 1}, {"latency_ms_max": 0.5}, {}]:
+            with self.subTest(contract=contract):
+                manifest = copy.deepcopy(self.example)
+                manifest["resource_contract"] = contract
+                self.assertTrue(self.validator.is_valid(manifest))
+        for contract in [{"memory_bytes_max": 0}, {"latency_ms_max": 0}, {"cpu_cores": 2}]:
+            with self.subTest(contract=contract):
+                manifest = copy.deepcopy(self.example)
+                manifest["resource_contract"] = contract
+                self.assertFalse(self.validator.is_valid(manifest))
 
     def test_invalid_tensor_and_path(self):
         for shape in [[0], [-1], [None]]:

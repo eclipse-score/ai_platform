@@ -24,6 +24,9 @@ files:
 runtime: onnxruntime>=1.17.0,<2.0.0
 workload_kind: tensor_graph
 backend_preference: [CPU]
+resource_contract:
+  memory_bytes_max: 67108864
+  latency_ms_max: 5
 interface:
   inputs:
     - name: features

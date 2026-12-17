@@ -215,3 +215,17 @@ This specification still awaits partner review.
    The component shall expose no registered record from a failed or interrupted registration, and shall remove leftover staging content for an identity before registering it again.
 
    Derivation: ``feat_req__ai_platform__model_lifecycle``.
+
+.. comp_req:: Admission before activation
+   :id: comp_req__model_package__admission
+   :reqtype: Functional
+   :security: NO
+   :safety: QM
+   :status: valid
+   :version: 1
+   :derived_from: feat_req__ai_platform__model_lifecycle
+   :satisfied_by: comp__model_package
+
+   The component shall record a package's declared resource contract, shall run the deployment admission check before activation, and shall keep the previously active version active, without recording the candidate in the activation history, when the check fails.
+
+   Derivation: ``feat_req__ai_platform__model_lifecycle``.

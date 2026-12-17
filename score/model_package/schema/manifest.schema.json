@@ -152,6 +152,20 @@
           "minimum": 1
         }
       }
+    },
+    "resource_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "memory_bytes_max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "latency_ms_max": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
     }
   },
   "$defs": {
