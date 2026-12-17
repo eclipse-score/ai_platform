@@ -458,7 +458,9 @@ This commits both names and contents. No model file may be omitted.</p>
 part of the signed aggregate <code class="docutils literal notranslate"><span class="pre">hash</span></code>. Otherwise the signature would cover the
 BOM’s path but not its content, and anyone able to write to the staging area
 could swap the BOM without invalidating the signature. The detached signature
-is the only package object outside <code class="docutils literal notranslate"><span class="pre">files</span></code>.</p>
+is outside <code class="docutils literal notranslate"><span class="pre">files</span></code>, and so are the config manifest and the OCI envelope: the
+signature covers the config manifest bytes, so listing that manifest would make
+the signed content depend on its own digest.</p>
 <p>Schema syntax checks do not enforce ordering, path uniqueness, digest equality,
 SemVer comparisons or object existence: verify these at the API boundary.
 The same holds for <code class="docutils literal notranslate"><span class="pre">bom</span></code> being one of the <code class="docutils literal notranslate"><span class="pre">files</span></code> paths.
