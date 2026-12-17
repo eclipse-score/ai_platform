@@ -439,7 +439,7 @@
 score_platform 0.7.4. Its docs-as-code 8.6.0 metamodel uses <code class="docutils literal notranslate"><span class="pre">derived_from</span></code>
 for component-to-feature requirement traceability (not <code class="docutils literal notranslate"><span class="pre">satisfies</span></code>).
 This specification still awaits partner review.</p>
-<div class="need_container docutils container" id="SNCB-ca8571e5">
+<div class="need_container docutils container" id="SNCB-f608e562">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__manifest">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -468,7 +468,7 @@ This specification still awaits partner review.</p>
 </td>
 <td class="meta" colspan="3"></td>
 </tr>
-<tr class="content row-odd"><td class="content" colspan="6"><p>The component shall accept only packages conforming to the manifest schema and OCI profile with immutable name and SemVer version identities.</p>
+<tr class="content row-odd"><td class="content" colspan="6"><p>The component shall accept only packages conforming to the manifest schema and OCI profile with immutable name and SemVer version identities, each bound to the first authentic content registered for it.</p>
 <p>Derivation: <code class="docutils literal notranslate"><span class="pre">feat_req__ai_platform__model_lifecycle</span></code>.</p>
 </td>
 </tr>
@@ -486,7 +486,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-93083114">
+<div class="need_container docutils container" id="SNCB-dc8ead25">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__stage">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -533,7 +533,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-f29442ee">
+<div class="need_container docutils container" id="SNCB-ed6a8058">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__verify">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -562,7 +562,7 @@ This specification still awaits partner review.</p>
 </td>
 <td class="meta" colspan="3"></td>
 </tr>
-<tr class="content row-odd"><td class="content" colspan="6"><p>The component shall verify every model file digest, aggregate hash and runtime compatibility before marking a version verified.</p>
+<tr class="content row-odd"><td class="content" colspan="6"><p>The component shall verify every model file digest, the BOM digest, the aggregate hash and runtime compatibility before marking a version verified.</p>
 <p>Derivation: <code class="docutils literal notranslate"><span class="pre">feat_req__ai_platform__model_verification</span></code>.</p>
 </td>
 </tr>
@@ -580,7 +580,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-795854c8">
+<div class="need_container docutils container" id="SNCB-e0f6b0ae">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__signature">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -627,7 +627,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-370e42b3">
+<div class="need_container docutils container" id="SNCB-1cf41da9">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__activate">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -674,7 +674,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-5b7c01bf">
+<div class="need_container docutils container" id="SNCB-4947e83d">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__rollback">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -721,7 +721,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-c8d6f1e4">
+<div class="need_container docutils container" id="SNCB-d28ef9ea">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__load">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -768,7 +768,7 @@ This specification still awaits partner review.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-a5fc066e">
+<div class="need_container docutils container" id="SNCB-70a1682d">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__model_package__bom">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -797,7 +797,7 @@ This specification still awaits partner review.</p>
 </td>
 <td class="meta" colspan="3"></td>
 </tr>
-<tr class="content row-odd"><td class="content" colspan="6"><p>The component shall require a referenced SPDX 3.0 AI and Dataset profile BOM with references to model, datasets, runtime, training information and release status, excluding safety argumentation.</p>
+<tr class="content row-odd"><td class="content" colspan="6"><p>The component shall require a referenced SPDX 3.0 AI and Dataset profile BOM, covered by a digest in the manifest’s files list, with references to model, datasets, runtime, training information and release status, excluding safety argumentation.</p>
 <p>Derivation: <code class="docutils literal notranslate"><span class="pre">feat_req__ai_platform__model_verification</span></code>.</p>
 </td>
 </tr>

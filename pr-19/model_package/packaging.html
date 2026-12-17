@@ -454,8 +454,16 @@ Each hash is SHA-256 of that file’s raw bytes. The top-level <code class="docu
 of UTF-8 records <code class="docutils literal notranslate"><span class="pre">path</span> <span class="pre">+</span> <span class="pre">NUL</span> <span class="pre">+</span> <span class="pre">hash</span> <span class="pre">+</span> <span class="pre">LF</span></code> concatenated in that order, with
 the literal lowercase <code class="docutils literal notranslate"><span class="pre">sha256:</span></code> prefix included in each record.
 This commits both names and contents. No model file may be omitted.</p>
+<p>The SPDX BOM named by <code class="docutils literal notranslate"><span class="pre">bom</span></code> is listed in <code class="docutils literal notranslate"><span class="pre">files</span></code> as well, so its digest is
+part of the signed aggregate <code class="docutils literal notranslate"><span class="pre">hash</span></code>. Otherwise the signature would cover the
+BOM’s path but not its content, and anyone able to write to the staging area
+could swap the BOM without invalidating the signature. The detached signature
+is the only package object outside <code class="docutils literal notranslate"><span class="pre">files</span></code>.</p>
 <p>Schema syntax checks do not enforce ordering, path uniqueness, digest equality,
 SemVer comparisons or object existence: verify these at the API boundary.
+The same holds for <code class="docutils literal notranslate"><span class="pre">bom</span></code> being one of the <code class="docutils literal notranslate"><span class="pre">files</span></code> paths.
+The <code class="docutils literal notranslate"><span class="pre">files[].path</span></code> pattern uses no lookahead, so RE2- and POSIX-ERE-based
+validators on constrained targets can apply the schema unchanged.
 <code class="docutils literal notranslate"><span class="pre">runtime</span></code> is a runtime ID followed by a minimum SemVer requirement, for example
 <code class="docutils literal notranslate"><span class="pre">onnxruntime&gt;=1.17.0</span></code>. Runtime compatibility also includes supported operators
 and tensor types. Tensor shape entries are positive fixed dimensions or named

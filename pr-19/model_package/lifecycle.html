@@ -452,7 +452,18 @@ these invalidate verification, including for an active version.</p>
 <p>Stage the OCI package on target. Validate manifest schema, identity and required
 referenced objects before publishing a registered record. Partial staging is
 invisible. Registration does not establish authenticity. Identical registration
-is idempotent; different content with the same identity is rejected.</p>
+is idempotent; different content with the same identity is rejected only if
+the stored copy is authentic (below).
+A <code class="docutils literal notranslate"><span class="pre">bom</span></code> that is not listed in <code class="docutils literal notranslate"><span class="pre">files</span></code> is <code class="docutils literal notranslate"><span class="pre">INVALID_PACKAGE</span></code>.</p>
+<p>An identity binds to authentic content: the stored copy is authentic if its
+signature verifies against the OEM trust policy and its digests match. If it is
+not, the new content replaces it and any verification record for that version
+is invalidated. Without this rule the first upload of an identity wins whatever
+it is: a copy with a valid signature but an edited model file registers, fails
+verification, and makes the genuine package look like an identical
+re-registration (store poisoning), while an unsigned upload turns every later
+genuine one into a conflict (squatting). Registering the genuine package again
+also repairs a copy damaged in storage.</p>
 <p>Errors: <code class="docutils literal notranslate"><span class="pre">INVALID_PACKAGE</span></code>, <code class="docutils literal notranslate"><span class="pre">IDENTITY_CONFLICT</span></code>, <code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
 </section>
 <section id="verify-name-version">
@@ -462,7 +473,8 @@ is idempotent; different content with the same identity is rejected.</p>
 model file digest and the aggregate hash and check the installed runtime against
 the runtime constraint. Mark verified only after every check succeeds.
 Re-verifying unchanged content is idempotent. Failure leaves registered content
-unverified and invalidates any prior verification record for that version.</p>
+unverified and invalidates any prior verification record for that version.
+The BOM is listed in <code class="docutils literal notranslate"><span class="pre">files</span></code>, so its digest is recomputed like a model file’s.</p>
 <p>Errors: <code class="docutils literal notranslate"><span class="pre">NOT_FOUND</span></code>, <code class="docutils literal notranslate"><span class="pre">SIGNATURE_INVALID</span></code>, <code class="docutils literal notranslate"><span class="pre">HASH_MISMATCH</span></code>,
 <code class="docutils literal notranslate"><span class="pre">RUNTIME_INCOMPATIBLE</span></code>, <code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
 </section>
@@ -500,7 +512,7 @@ activates, rolls back or selects an inactive version.</p>
 <h2>Error codes<a class="headerlink" href="#error-codes" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">INVALID_PACKAGE</span></code>: malformed manifest, unsupported profile or missing object.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">IDENTITY_CONFLICT</span></code>: immutable identity already has different content.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">IDENTITY_CONFLICT</span></code>: immutable identity already has different, authentic content.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">NOT_FOUND</span></code>: requested identity is not registered.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SIGNATURE_INVALID</span></code>: missing, untrusted or invalid signature.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">HASH_MISMATCH</span></code>: model file or aggregate digest differs.</p></li>
