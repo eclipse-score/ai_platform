@@ -464,6 +464,9 @@ SemVer comparisons or object existence: verify these at the API boundary.
 The same holds for <code class="docutils literal notranslate"><span class="pre">bom</span></code> being one of the <code class="docutils literal notranslate"><span class="pre">files</span></code> paths.
 The <code class="docutils literal notranslate"><span class="pre">files[].path</span></code> pattern uses no lookahead, so RE2- and POSIX-ERE-based
 validators on constrained targets can apply the schema unchanged.
+Patterns must match the whole string: ECMA-262 and RE2 do, but Python’s
+<code class="docutils literal notranslate"><span class="pre">re.search</span></code>, which jsonschema uses, also accepts a trailing newline
+(<code class="docutils literal notranslate"><span class="pre">&quot;model/tiny.onnx\n&quot;</span></code>). Python validators must use full matching.
 <code class="docutils literal notranslate"><span class="pre">runtime</span></code> is a runtime ID followed by a minimum SemVer requirement, for example
 <code class="docutils literal notranslate"><span class="pre">onnxruntime&gt;=1.17.0</span></code>. Runtime compatibility also includes supported operators
 and tensor types. Tensor shape entries are positive fixed dimensions or named

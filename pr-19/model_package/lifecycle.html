@@ -484,8 +484,12 @@ The BOM is listed in <code class="docutils literal notranslate"><span class="pre
 previous active version becomes inactive. New loads see either old or new
 selection, never partial state; existing handles may finish on their pinned
 version. After restart, selection and recovery metadata reflect the old or
-new complete transaction. Activating the current verified selection is idempotent.</p>
-<p>Errors: <code class="docutils literal notranslate"><span class="pre">NOT_FOUND</span></code>, <code class="docutils literal notranslate"><span class="pre">NOT_VERIFIED</span></code>, <code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
+new complete transaction. Activating the current verified selection is idempotent.
+Activation is subject to the same floor as rollback: a version below the signed
+<code class="docutils literal notranslate"><span class="pre">rollback.min_version</span></code> of the currently active manifest, compared with SemVer
+precedence, is refused with <code class="docutils literal notranslate"><span class="pre">ROLLBACK_FORBIDDEN</span></code>. Without this, activation
+could downgrade past the floor that rollback enforces.</p>
+<p>Errors: <code class="docutils literal notranslate"><span class="pre">NOT_FOUND</span></code>, <code class="docutils literal notranslate"><span class="pre">NOT_VERIFIED</span></code>, <code class="docutils literal notranslate"><span class="pre">ROLLBACK_FORBIDDEN</span></code>, <code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
 </section>
 <section id="rollback-name">
 <h2>rollback(name)<a class="headerlink" href="#rollback-name" title="Link to this heading">#</a></h2>
@@ -520,7 +524,7 @@ activates, rolls back or selects an inactive version.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">NOT_VERIFIED</span></code>: no current successful verification.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>: staging or atomic persistence failed.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">NO_ROLLBACK_TARGET</span></code>: no approved predecessor available.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ROLLBACK_FORBIDDEN</span></code>: predecessor is below the signed floor.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ROLLBACK_FORBIDDEN</span></code>: predecessor, or the activated version, is below the signed floor.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">NO_ACTIVE_VERSION</span></code>: no selected version exists.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">VERSION_UNSATISFIED</span></code>: selected version fails the Load constraint.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">INVALID_ARGUMENT</span></code>: malformed name/version in non-register calls.</p></li>
