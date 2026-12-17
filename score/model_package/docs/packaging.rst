@@ -50,7 +50,9 @@ The SPDX BOM named by ``bom`` is listed in ``files`` as well, so its digest is
 part of the signed aggregate ``hash``. Otherwise the signature would cover the
 BOM's path but not its content, and anyone able to write to the staging area
 could swap the BOM without invalidating the signature. The detached signature
-is the only package object outside ``files``.
+is outside ``files``, and so are the config manifest and the OCI envelope: the
+signature covers the config manifest bytes, so listing that manifest would make
+the signed content depend on its own digest.
 
 Schema syntax checks do not enforce ordering, path uniqueness, digest equality,
 SemVer comparisons or object existence: verify these at the API boundary.

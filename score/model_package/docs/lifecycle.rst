@@ -47,14 +47,21 @@ the stored copy is authentic (below).
 A ``bom`` that is not listed in ``files`` is ``INVALID_PACKAGE``.
 
 An identity binds to authentic content: the stored copy is authentic if its
-signature verifies against the OEM trust policy and its digests match. If it is
-not, the new content replaces it and any verification record for that version
-is invalidated. Without this rule the first upload of an identity wins whatever
-it is: a copy with a valid signature but an edited model file registers, fails
-verification, and makes the genuine package look like an identical
-re-registration (store poisoning), while an unsigned upload turns every later
-genuine one into a conflict (squatting). Registering the genuine package again
-also repairs a copy damaged in storage.
+signature verifies against the OEM trust policy and its digests match. Without
+this rule the first upload of an identity wins whatever it is: a copy with a
+valid signature but an edited model file registers, fails verification, and
+makes the genuine package look like an identical re-registration (store
+poisoning), while an unsigned upload turns every later genuine one into a
+conflict (squatting).
+
+Once an identity has been authenticated, the implementation keeps the manifest
+digest of that first authentic registration outside the replaceable copy. A
+stored copy that is no longer authentic (for example, damaged in storage) is
+replaced only by an upload whose manifest digest equals that recorded digest,
+so a repair restores the same content and never different content under the
+same identity. Any verification record for that version is invalidated. An
+identity that was never authenticated, such as an unsigned squatting upload,
+is replaced by the next upload.
 
 Errors: ``INVALID_PACKAGE``, ``IDENTITY_CONFLICT``, ``STORAGE_ERROR``.
 
