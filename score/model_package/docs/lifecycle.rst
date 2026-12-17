@@ -31,6 +31,15 @@ States
                                                 |
                                                 +--activate--> active
 
+Approval is a separate status per version, independent of selection:
+
+.. code-block:: text
+
+   none      --approve (verified)-->  approved
+   none      --decline------------->  declined
+   approved  --decline------------->  declined
+   declined  --approve (verified)-->  approved
+
 Inactive means previously active and still verified. At most one version per
 name is active. Failed calls preserve the active selection. Verification
 records bind immutable content, runtime and trust policy; changes to any of
@@ -84,6 +93,32 @@ The BOM is listed in ``files``, so its digest is recomputed like a model file's.
 Errors: ``NOT_FOUND``, ``SIGNATURE_INVALID``, ``HASH_MISMATCH``,
 ``RUNTIME_INCOMPATIBLE``, ``STORAGE_ERROR``.
 
+approve(name, version)
+======================
+
+Record that the verified version is accepted for rollback, for example after
+OEM health policy has judged it. Approval is a decision by an authorized
+principal, not a property of the package. ``approve`` requires current
+verification, otherwise it returns ``NOT_VERIFIED``. It writes an approval
+record with status ``approved`` and the approving principal and time. Approving
+an approved version is idempotent.
+
+decline(name, version)
+======================
+
+Record that a version is not accepted for rollback, for example after a health
+problem. ``decline`` works on any registered version and writes an approval record
+with status ``declined``, with the principal and time. It does not change the
+selection: declining the active version leaves it active, but the version can no
+longer be a rollback target. Declining a declined version is idempotent. A
+declined version can be approved again, provided it is verified.
+
+Approval binds to content. Any change that invalidates verification, as described
+under States, also removes the approval record of that version, so the version
+must be approved again after it is verified again.
+
+Errors: ``NOT_FOUND``, ``NOT_VERIFIED``, ``STORAGE_ERROR``.
+
 activate(name, version)
 =======================
 
@@ -102,12 +137,9 @@ Errors: ``NOT_FOUND``, ``NOT_VERIFIED``, ``ROLLBACK_FORBIDDEN``, ``STORAGE_ERROR
 rollback(name)
 ==============
 
-Choose the most recent previously active, currently verified version that has an
-approval record. Activation alone does not prove health; approval is integration
-policy, not a fifth lifecycle call. An approval record holds the name, the
-version, the approving principal and the time of approval. It is persisted, and
-it survives restart. OEM health policy or a test may write it through an
-integration-defined operation; rollback reads only these records. The candidate
+Choose the most recent previously active version that is currently verified and
+has approval status ``approved`` (see ``approve``). A declined or unapproved
+version is not eligible. Activation alone does not prove health. The candidate
 must be at least the current active manifest's signed ``rollback.min_version``
 using SemVer precedence. Never use only the candidate's floor. Switch using
 activation's atomic semantics. No active selection or eligible predecessor
