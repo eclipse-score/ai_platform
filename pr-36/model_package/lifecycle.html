@@ -481,6 +481,12 @@ so a repair restores the same content and never different content under the
 same identity. Any verification record for that version is invalidated. An
 identity that was never authenticated, such as an unsigned squatting upload,
 is replaced by the next upload.</p>
+<p>Recovery from a failed or interrupted registration. Staging writes to an area that
+no other operation can see. A registration that fails or is interrupted before its
+publish step leaves no registered record. The implementation removes leftover
+staging content for an identity before it registers that identity again, either
+at the next start or at the next register call for it. A retry of a failed
+registration is a new registration: it does not reuse leftover staging content.</p>
 <p>Errors: <code class="docutils literal notranslate"><span class="pre">INVALID_PACKAGE</span></code>, <code class="docutils literal notranslate"><span class="pre">IDENTITY_CONFLICT</span></code>, <code class="docutils literal notranslate"><span class="pre">STORAGE_ERROR</span></code>.</p>
 </section>
 <section id="verify-name-version">
